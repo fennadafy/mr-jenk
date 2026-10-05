@@ -1,0 +1,15 @@
+const services = [
+  { db: "user_db",    user: "user_service",    pass: "user_pass" },
+  { db: "product_db", user: "product_service", pass: "product_pass" },
+  { db: "media_db",   user: "media_service",   pass: "media_pass" },
+];
+
+services.forEach(({ db: dbName, user, pass }) => {
+  const database = db.getSiblingDB(dbName);
+  database.createUser({
+    user: user,
+    pwd: pass,
+    roles: [{ role: "readWrite", db: dbName }],
+  });
+  database.createCollection("_init");
+});
