@@ -1,7 +1,7 @@
 package com.buy01.user_service.model;
 
-public enum Roles {
+public enum Role {
     ADMIN,
     SELLER,
-    BUYER
+    CLIENT
 }
