@@ -3,3 +3,11 @@ target/
 .idea/
 *.iml
 .vscode/
+
+
+certs/*
+!certs/.gitkeep
+
+*.p12
+*.jks
+*.key

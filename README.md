@@ -28,3 +28,17 @@ make start-product
 ```bash
 make stop 
 ```
+
+
+# GUIDE
+
+- FOR SECRET-KEY MUST BE 32BYTES
+
+- Generate a PKCS12 keystore
+
+  - run this script 
+
+    ```bash 
+    chmod +x scripts/generate-pr-certificate.sh
+    ./scripts/generate-pr-certificate.sh
+    ```

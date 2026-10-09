@@ -8,10 +8,12 @@ stop:
 	docker compose down
 
 start-mongo:
-	docker compose up
+	docker compose up 
 	
 start-discovery:
 	(cd backend/discovery-service && ./mvnw spring-boot:run)
 
 start-product:
-	(cd backend/product-service && ./mvnw spring-boot:run)	
+	set -a; . ./.env; set +a; \
+	export PRODUCT_KEYSTORE_PATH="$$(pwd)/$$PRODUCT_KEYSTORE_PATH"; \
+	cd backend/product-service && ./mvnw spring-boot:run
