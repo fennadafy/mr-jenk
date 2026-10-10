@@ -1,5 +1,7 @@
 package com.buy01.product_service.exception;
 
+import java.util.Objects;
+
 import org.springframework.http.HttpStatus;
 import lombok.Getter;
 
@@ -10,6 +12,6 @@ public class AppException extends RuntimeException {
 
     public AppException(String errMssg, HttpStatus status) {
         super(errMssg);
-        this.status = status;
+        this.status = Objects.requireNonNull(status, "HTTP status cannot be null");
     }
 }

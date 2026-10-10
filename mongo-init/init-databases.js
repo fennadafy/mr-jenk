@@ -1,7 +1,11 @@
 const services = [
-  { db: "user_db",    user: "user_service",    pass: "user_pass" },
-  { db: "product_db", user: "product_service", pass: "product_pass" },
-  { db: "media_db",   user: "media_service",   pass: "media_pass" },
+  { db: "user_db", user: "user_service", pass: "user_pass" },
+  {
+    db: "product_db",
+    user: process.env.PRODUCT_DB_USER,
+    pass: process.env.PRODUCT_DB_PASSWORD
+  },
+  { db: "media_db", user: "media_service", pass: "media_pass" },
 ];
 
 services.forEach(({ db: dbName, user, pass }) => {

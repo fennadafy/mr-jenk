@@ -22,7 +22,7 @@ public class GlobalExceptionHandler {
             HttpStatus status,
             String message,
             String path,
-            Object fields) {
+            Map<String, String> fields) {
 
         return new ErrorResponse(
                 message,
@@ -43,8 +43,9 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<?> handleValidationException(MethodArgumentNotValidException exp, HttpServletRequest req) {
+    public ResponseEntity<ErrorResponse> handleValidationException(MethodArgumentNotValidException exp, HttpServletRequest req) {
         Map<String, String> errs = new HashMap<>();
+
         exp.getBindingResult().getFieldErrors().forEach(error -> {
             errs.putIfAbsent(error.getField(), error.getDefaultMessage());
         });
@@ -62,8 +63,8 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleMethodException(HttpRequestMethodNotSupportedException exp,
             HttpServletRequest req) {
         ErrorResponse err = createErrResponse(
-                HttpStatus.BAD_REQUEST,
-                "Method not allowed",
+                HttpStatus.METHOD_NOT_ALLOWED,
+                "HTTP Method not allowed",
                 req.getRequestURI(),
                 null);
 

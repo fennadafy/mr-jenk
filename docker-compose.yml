@@ -8,6 +8,10 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+
+      PRODUCT_DB_USER: ${PRODUCT_DB_USER}
+      PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
+
     volumes:
       - mongo-data:/data/db
       - ./mongo-init:/docker-entrypoint-initdb.d:ro
@@ -31,7 +35,7 @@ services:
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
     # command: server /data --console-address ":9001"
     volumes:
-    # here you tell docker to connect the volume rustfs-data to /data dir inside this container
+      # here you tell docker to connect the volume rustfs-data to /data dir inside this container
       - rustfs-data:/data
 # here you tell docker that u need storage volumes by declaring them
 # SO DATA is stored in the docker volume not inside the rustfs container, so that even if the container is deleted, the data will still be there in the volume and can be used by another container.

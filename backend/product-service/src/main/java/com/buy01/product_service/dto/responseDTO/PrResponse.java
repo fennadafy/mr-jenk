@@ -4,7 +4,7 @@ import java.util.List;
 import lombok.Data;
 
 @Data
-public class PrDTO {
+public class PrResponse {
     private String id;
     private String name;
     private String description;

@@ -5,7 +5,7 @@ target/
 .vscode/
 
 
-certs/*
+certs/*                                   
 !certs/.gitkeep
 
 *.p12

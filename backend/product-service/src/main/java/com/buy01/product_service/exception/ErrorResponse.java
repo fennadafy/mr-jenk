@@ -1,5 +1,7 @@
 package com.buy01.product_service.exception;
 
+import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,6 +13,6 @@ public class ErrorResponse {
     private HttpStatus status;
     private String error;
     private String path;
-    private Object fields;
+    private Map<String, String> fields;
 
 }
