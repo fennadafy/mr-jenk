@@ -28,7 +28,7 @@ private final JwtEncoder encoder;
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("buy-01")
                 .subject(user.getId())
-                .claim("role", user.getRole().name())
+                .claim("role", "ROLE_" + user.getRole().name())
                 .claim("email", user.getEmail())
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(expirationSeconds))

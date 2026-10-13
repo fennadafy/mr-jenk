@@ -2,19 +2,27 @@ package com.buy01.product_service.controller;
 
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.http.ResponseEntity;
+
 import org.springframework.http.HttpStatus;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import com.buy01.product_service.dto.requestDTO.NewPrDTO;
+import com.buy01.product_service.dto.requestDTO.UpdatePrDTO;
 import com.buy01.product_service.dto.responseDTO.PrResponse;
 import com.buy01.product_service.service.ProductService;
 
 import org.springframework.security.core.Authentication;
 import com.buy01.product_service.dto.responseDTO.APIresponse;
+import com.buy01.product_service.dto.responseDTO.PrFeedResponse;
 
 @RestController
 @RequestMapping("/api/miapp/products")
@@ -25,11 +33,50 @@ public class ProductController {
 
     @PostMapping("/create")
     public ResponseEntity<APIresponse<PrResponse>> createProduct(@Valid @RequestBody NewPrDTO newPrDTO,
-            Authentication authentication) {
-        System.out.println("----------Authenticated=> " + authentication);
-        System.out.println("----------Authenticated user=> " + authentication.getName());
-        PrResponse productResponse = productService.createProduct(newPrDTO);
+            Authentication auth) {
+        // System.out.println("----------Authenticated=> " + auth);
+        // System.out.println("----------Authenticated user=> " + auth.getName());
+        String ownerId = auth.getName();
+        PrResponse productResponse = productService.createProduct(newPrDTO, ownerId);
         APIresponse<PrResponse> apiResponse = new APIresponse<>("Product created successfully", productResponse);
         return ResponseEntity.status(HttpStatus.CREATED).body(apiResponse);
+    }
+
+    @GetMapping("/{prID}")
+    public ResponseEntity<APIresponse<PrResponse>> getProduct(@PathVariable String prID) {
+
+        PrResponse prData = productService.getProduct(prID);
+        APIresponse<PrResponse> apiResponse = new APIresponse<>("Product retrieved successfully", prData);
+        return ResponseEntity.ok(apiResponse);
+    }
+
+    @GetMapping
+    public ResponseEntity<APIresponse<PrFeedResponse<PrResponse>>> getProducts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "2") int size) {
+
+        PrFeedResponse<PrResponse> allPrs = productService.getProducts(page, size);
+        APIresponse<PrFeedResponse<PrResponse>> apiResponse = new APIresponse<>("Product retrieved successfully",
+                allPrs);
+
+        return ResponseEntity.ok(apiResponse);
+    }
+
+    @PatchMapping("/{prID}")
+    public ResponseEntity<APIresponse<PrResponse>> updateProduct(@PathVariable String prID, Authentication auth,
+            @Valid @RequestBody UpdatePrDTO updatePrDTO) {
+
+        String authID = auth.getName();
+        PrResponse updatedPr = productService.updateProduct(prID, authID, updatePrDTO);
+        APIresponse<PrResponse> apiResponse = new APIresponse<>("Product updated successfully", updatedPr);
+
+        return ResponseEntity.ok(apiResponse);
+    }
+
+    @DeleteMapping("/{prID}")
+    public ResponseEntity<APIresponse<?>> deleteProduct(@PathVariable String prID, Authentication auth) {
+        String authID = auth.getName();
+        productService.deleteProduct(prID, authID);
+        return ResponseEntity.ok(new APIresponse<>("Product deleted successfully", null));
     }
 }

@@ -1,17 +1,17 @@
 package com.buy01.product_service.dto.responseDTO;
 
+import java.math.BigDecimal;
 import java.util.List;
-import lombok.Data;
 
-@Data
-public class PrResponse {
-    private String id;
-    private String name;
-    private String description;
-    private double price;
-    private int quantity;
-    private String ownerName;
-    private String ownerEmail;
-    private String ownerAvatar;
-    private List<String> media;
+public record PrResponse(
+        String id,
+        String name,
+        String description,
+        BigDecimal price,
+        Integer quantity,
+        String ownerName,
+        String ownerEmail,
+        String ownerAvatar
+// List<String> media
+) {
 }

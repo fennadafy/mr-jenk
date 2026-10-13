@@ -1,5 +1,8 @@
 package com.buy01.product_service.model;
 
+import java.math.BigDecimal;
+import java.time.Instant;
+
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -12,7 +15,8 @@ public class Product {
     private String id;
     private String name;
     private String description;
-    private double price;
-    private int quantity;
+    private BigDecimal price;
+    private Integer quantity;
     private String userId;
+    private Instant createdAt;
 }

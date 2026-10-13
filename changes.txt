@@ -1,0 +1,575 @@
+diff --git a/.env.example b/.env.example
+index 64a0763..091d588 100644
+--- a/.env.example
++++ b/.env.example
+@@ -1,4 +1,4 @@
+-MONGODB_URI=your_mongodb_url
++# MONGODB_URI=your_mongodb_url
+ 
+ MONGO_ROOT_USER=your_mongo_root_user
+ MONGO_ROOT_PASSWORD=your_mongo_root_password
+diff --git a/Makefile b/Makefile
+index 7d23bbf..cde479e 100644
+--- a/Makefile
++++ b/Makefile
+@@ -16,4 +16,9 @@ start-discovery:
+ start-product:
+ 	set -a; . ./.env; set +a; \
+ 	export PRODUCT_KEYSTORE_PATH="$$(pwd)/$$PRODUCT_KEYSTORE_PATH"; \
+-	cd backend/product-service && ./mvnw spring-boot:run
+\ No newline at end of file
++	cd backend/product-service && ./mvnw spring-boot:run
++
++start-user:
++	set -a; . ./.env; set +a; \
++	export PRODUCT_KEYSTORE_PATH="$$(pwd)/$$PRODUCT_KEYSTORE_PATH"; \
++	cd backend/user-service && ./mvnw spring-boot:run
+\ No newline at end of file
+diff --git a/backend/product-service/src/main/java/com/buy01/product_service/config/SecurityConfig.java b/backend/product-service/src/main/java/com/buy01/product_service/config/SecurityConfig.java
+index 7f67887..625b7eb 100644
+--- a/backend/product-service/src/main/java/com/buy01/product_service/config/SecurityConfig.java
++++ b/backend/product-service/src/main/java/com/buy01/product_service/config/SecurityConfig.java
+@@ -27,7 +27,7 @@ public class SecurityConfig {
+                                 .cors(Customizer.withDefaults())
+                                 .csrf(csrf -> csrf.disable())
+                                 .authorizeHttpRequests(auth -> auth
+-                                                .requestMatchers(HttpMethod.GET, "/api/miapp/products").permitAll()
++                                                .requestMatchers(HttpMethod.GET, "/api/miapp/products/**").permitAll()
+                                                 .requestMatchers(HttpMethod.POST, "/api/miapp/products/**")
+                                                 .hasRole("SELLER")
+                                                 .anyRequest().authenticated())
+diff --git a/backend/product-service/src/main/java/com/buy01/product_service/controller/ProductController.java b/backend/product-service/src/main/java/com/buy01/product_service/controller/ProductController.java
+index ba9b611..eaae7dd 100644
+--- a/backend/product-service/src/main/java/com/buy01/product_service/controller/ProductController.java
++++ b/backend/product-service/src/main/java/com/buy01/product_service/controller/ProductController.java
+@@ -2,19 +2,27 @@ package com.buy01.product_service.controller;
+ 
+ import org.springframework.web.bind.annotation.RequestBody;
+ import org.springframework.web.bind.annotation.RequestMapping;
++import org.springframework.web.bind.annotation.RequestParam;
+ import org.springframework.web.bind.annotation.RestController;
++import org.springframework.web.bind.annotation.DeleteMapping;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PatchMapping;
++import org.springframework.web.bind.annotation.PathVariable;
+ import org.springframework.web.bind.annotation.PostMapping;
+ import org.springframework.http.ResponseEntity;
++
+ import org.springframework.http.HttpStatus;
+ import jakarta.validation.Valid;
+ import lombok.RequiredArgsConstructor;
+ 
+ import com.buy01.product_service.dto.requestDTO.NewPrDTO;
++import com.buy01.product_service.dto.requestDTO.UpdatePrDTO;
+ import com.buy01.product_service.dto.responseDTO.PrResponse;
+ import com.buy01.product_service.service.ProductService;
+ 
+ import org.springframework.security.core.Authentication;
+ import com.buy01.product_service.dto.responseDTO.APIresponse;
++import com.buy01.product_service.dto.responseDTO.PrFeedResponse;
+ 
+ @RestController
+ @RequestMapping("/api/miapp/products")
+@@ -25,11 +33,50 @@ public class ProductController {
+ 
+     @PostMapping("/create")
+     public ResponseEntity<APIresponse<PrResponse>> createProduct(@Valid @RequestBody NewPrDTO newPrDTO,
+-            Authentication authentication) {
+-        System.out.println("----------Authenticated=> " + authentication);
+-        System.out.println("----------Authenticated user=> " + authentication.getName());
+-        PrResponse productResponse = productService.createProduct(newPrDTO);
++            Authentication auth) {
++        // System.out.println("----------Authenticated=> " + auth);
++        // System.out.println("----------Authenticated user=> " + auth.getName());
++        String ownerId = auth.getName();
++        PrResponse productResponse = productService.createProduct(newPrDTO, ownerId);
+         APIresponse<PrResponse> apiResponse = new APIresponse<>("Product created successfully", productResponse);
+         return ResponseEntity.status(HttpStatus.CREATED).body(apiResponse);
+     }
++
++    @GetMapping("/{prID}")
++    public ResponseEntity<APIresponse<PrResponse>> getProduct(@PathVariable String prID) {
++
++        PrResponse prData = productService.getProduct(prID);
++        APIresponse<PrResponse> apiResponse = new APIresponse<>("Product retrieved successfully", prData);
++        return ResponseEntity.ok(apiResponse);
++    }
++
++    @GetMapping
++    public ResponseEntity<APIresponse<PrFeedResponse<PrResponse>>> getProducts(
++            @RequestParam(defaultValue = "0") int page,
++            @RequestParam(defaultValue = "2") int size) {
++
++        PrFeedResponse<PrResponse> allPrs = productService.getProducts(page, size);
++        APIresponse<PrFeedResponse<PrResponse>> apiResponse = new APIresponse<>("Product retrieved successfully",
++                allPrs);
++
++        return ResponseEntity.ok(apiResponse);
++    }
++
++    @PatchMapping("/{prID}")
++    public ResponseEntity<APIresponse<PrResponse>> updateProduct(@PathVariable String prID, Authentication auth,
++            @Valid @RequestBody UpdatePrDTO updatePrDTO) {
++
++        String authID = auth.getName();
++        PrResponse updatedPr = productService.updateProduct(prID, authID, updatePrDTO);
++        APIresponse<PrResponse> apiResponse = new APIresponse<>("Product updated successfully", updatedPr);
++
++        return ResponseEntity.ok(apiResponse);
++    }
++
++    @DeleteMapping("/{prID}")
++    public ResponseEntity<APIresponse<?>> deleteProduct(@PathVariable String prID, Authentication auth) {
++        String authID = auth.getName();
++        productService.deleteProduct(prID, authID);
++        return ResponseEntity.ok(new APIresponse<>("Product deleted successfully", null));
++    }
+ }
+\ No newline at end of file
+diff --git a/backend/product-service/src/main/java/com/buy01/product_service/dto/requestDTO/NewPrDTO.java b/backend/product-service/src/main/java/com/buy01/product_service/dto/requestDTO/NewPrDTO.java
+index 230feb5..ecd4703 100644
+--- a/backend/product-service/src/main/java/com/buy01/product_service/dto/requestDTO/NewPrDTO.java
++++ b/backend/product-service/src/main/java/com/buy01/product_service/dto/requestDTO/NewPrDTO.java
+@@ -1,5 +1,7 @@
+ package com.buy01.product_service.dto.requestDTO;
+ 
++import java.math.BigDecimal;
++
+ import jakarta.validation.constraints.*;
+ 
+ import lombok.Data;
+@@ -11,8 +13,8 @@ public class NewPrDTO {
+     @Size(max = 255, message = "Description must be at most 255 characters")
+     private String description;
+     @Positive(message = "Price must be a positive number")
+-    private double price;
++    private BigDecimal price;
+     @Positive(message = "Quantity must be a positive number")
+     @Min(value = 1, message = "Quantity must be at least 1")
+-    private int quantity;
++    private Integer quantity;
+ }
+\ No newline at end of file
+diff --git a/backend/product-service/src/main/java/com/buy01/product_service/dto/responseDTO/PrResponse.java b/backend/product-service/src/main/java/com/buy01/product_service/dto/responseDTO/PrResponse.java
+index a42014a..308efae 100644
+--- a/backend/product-service/src/main/java/com/buy01/product_service/dto/responseDTO/PrResponse.java
++++ b/backend/product-service/src/main/java/com/buy01/product_service/dto/responseDTO/PrResponse.java
+@@ -1,17 +1,17 @@
+ package com.buy01.product_service.dto.responseDTO;
+ 
++import java.math.BigDecimal;
+ import java.util.List;
+-import lombok.Data;
+ 
+-@Data
+-public class PrResponse {
+-    private String id;
+-    private String name;
+-    private String description;
+-    private double price;
+-    private int quantity;
+-    private String ownerName;
+-    private String ownerEmail;
+-    private String ownerAvatar;
+-    private List<String> media;
++public record PrResponse(
++        String id,
++        String name,
++        String description,
++        BigDecimal price,
++        Integer quantity,
++        String ownerName,
++        String ownerEmail,
++        String ownerAvatar
++// List<String> media
++) {
+ }
+\ No newline at end of file
+diff --git a/backend/product-service/src/main/java/com/buy01/product_service/exception/SecurityException.java b/backend/product-service/src/main/java/com/buy01/product_service/exception/SecurityException.java
+index 9f6640a..d680717 100644
+--- a/backend/product-service/src/main/java/com/buy01/product_service/exception/SecurityException.java
++++ b/backend/product-service/src/main/java/com/buy01/product_service/exception/SecurityException.java
+@@ -19,49 +19,46 @@ import com.fasterxml.jackson.databind.ObjectMapper;
+ @Component
+ @RequiredArgsConstructor
+ public class SecurityException implements AuthenticationEntryPoint, AccessDeniedHandler {
+-    private final ObjectMapper objectMapper;
++        private final ObjectMapper objectMapper;
+ 
+-    @Override
+-    public void commence(HttpServletRequest request,
+-            HttpServletResponse response,
+-            AuthenticationException authException)
+-            throws IOException {
++        @Override
++        public void commence(HttpServletRequest request, HttpServletResponse response,
++                        AuthenticationException authException) throws IOException {
++                writeError(response,
++                                HttpStatus.UNAUTHORIZED,
++                                "Invalid or missing authentication token",
++                                request.getRequestURI());
++        }
+ 
+-        writeError(
+-                response,
+-                HttpStatus.UNAUTHORIZED,
+-                "Invalid or missing authentication token",
+-                request.getRequestURI());
+-    }
++        @Override
++        public void handle(HttpServletRequest request, HttpServletResponse response,
++                        AccessDeniedException accessDeniedException) throws IOException {
+ 
+-    @Override
+-    public void handle(HttpServletRequest request,
+-            HttpServletResponse response,
+-            AccessDeniedException accessDeniedException)
+-            throws IOException {
+-        writeError(
+-                response,
+-                HttpStatus.FORBIDDEN,
+-                "Access to this resource is denied",
+-                request.getRequestURI());
+-    }
++                String errMessg = "Access to this resource is denied";
+ 
+-    private void writeError(
+-            HttpServletResponse response,
+-            HttpStatus status,
+-            String message,
+-            String path) throws IOException {
++                if ("POST".equalsIgnoreCase(request.getMethod()) &&
++                                request.getRequestURI().equals("/api/miapp/products/create")) {
++                        errMessg = "ONly sellers can create products. Please register as a seller";
++                }
+ 
+-        response.setStatus(status.value());
+-        response.setContentType("application/json");
+-        response.setCharacterEncoding("UTF-8");
++                writeError(response,
++                                HttpStatus.FORBIDDEN,
++                                errMessg,
++                                request.getRequestURI());
++        }
+ 
+-        Map<String, Object> body = Map.of(
+-                "errMessage", message,
+-                "status", status.value(),
+-                "error", status.getReasonPhrase(),
+-                "path", path);
++        private void writeError(HttpServletResponse response, HttpStatus status,
++                        String message, String path) throws IOException {
++                response.setStatus(status.value());
++                response.setContentType("application/json");
++                response.setCharacterEncoding("UTF-8");
+ 
+-        objectMapper.writeValue(response.getOutputStream(), body);
+-    }
++                Map<String, Object> body = Map.of(
++                                "errMessage", message,
++                                "status", status.value(),
++                                "error", status.getReasonPhrase(),
++                                "path", path);
++
++                objectMapper.writeValue(response.getOutputStream(), body);
++        }
+ }
+\ No newline at end of file
+diff --git a/backend/product-service/src/main/java/com/buy01/product_service/mapper/ProductMapper.java b/backend/product-service/src/main/java/com/buy01/product_service/mapper/ProductMapper.java
+index 40d03ed..06577ee 100644
+--- a/backend/product-service/src/main/java/com/buy01/product_service/mapper/ProductMapper.java
++++ b/backend/product-service/src/main/java/com/buy01/product_service/mapper/ProductMapper.java
+@@ -3,28 +3,33 @@ package com.buy01.product_service.mapper;
+ import org.springframework.stereotype.Component;
+ 
+ import com.buy01.product_service.dto.requestDTO.NewPrDTO;
++import com.buy01.product_service.dto.responseDTO.OwnerData;
+ import com.buy01.product_service.dto.responseDTO.PrResponse;
+ import com.buy01.product_service.model.Product;
+ 
+-@Component 
++@Component
+ public class ProductMapper {
+ 
+     public Product toEntity(NewPrDTO newPrDTO) {
+         Product pr = new Product();
+         pr.setName(newPrDTO.getName());
+         pr.setPrice(newPrDTO.getPrice());
++        // PRINT
+         pr.setDescription(newPrDTO.getDescription());
+         pr.setQuantity(newPrDTO.getQuantity());
+         return pr;
+     }
+ 
+-    public PrResponse toDTO(Product product) {
+-        PrResponse prResponse = new PrResponse();
+-        prResponse.setId(product.getId());
+-        prResponse.setName(product.getName());
+-        prResponse.setPrice(product.getPrice());
+-        prResponse.setDescription(product.getDescription());
+-        prResponse.setQuantity(product.getQuantity());
+-        return prResponse;
++    public PrResponse toDTO(Product product, OwnerData owner) {
++        return new PrResponse(
++                product.getId(),
++                product.getName(),
++                product.getDescription(),
++                product.getPrice(),
++                product.getQuantity(),
++
++                owner.name(),
++                owner.email(),
++                owner.avatar());
+     }
+ }
+\ No newline at end of file
+diff --git a/backend/product-service/src/main/java/com/buy01/product_service/model/Product.java b/backend/product-service/src/main/java/com/buy01/product_service/model/Product.java
+index 29a71ed..a4efeea 100644
+--- a/backend/product-service/src/main/java/com/buy01/product_service/model/Product.java
++++ b/backend/product-service/src/main/java/com/buy01/product_service/model/Product.java
+@@ -1,5 +1,8 @@
+ package com.buy01.product_service.model;
+ 
++import java.math.BigDecimal;
++import java.time.Instant;
++
+ import org.springframework.data.annotation.Id;
+ import org.springframework.data.mongodb.core.mapping.Document;
+ 
+@@ -12,7 +15,8 @@ public class Product {
+     private String id;
+     private String name;
+     private String description;
+-    private double price;
+-    private int quantity;
++    private BigDecimal price;
++    private Integer quantity;
+     private String userId;
++    private Instant createdAt;
+ }
+\ No newline at end of file
+diff --git a/backend/product-service/src/main/java/com/buy01/product_service/service/ProductService.java b/backend/product-service/src/main/java/com/buy01/product_service/service/ProductService.java
+index 0be328c..5a5e492 100644
+--- a/backend/product-service/src/main/java/com/buy01/product_service/service/ProductService.java
++++ b/backend/product-service/src/main/java/com/buy01/product_service/service/ProductService.java
+@@ -1,25 +1,144 @@
+ package com.buy01.product_service.service;
+ 
++import java.time.Instant;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Map;
++import java.util.Optional;
++import java.util.stream.Collectors;
++
++import org.springframework.http.HttpStatus;
+ import org.springframework.stereotype.Service;
+ 
+ import com.buy01.product_service.dto.requestDTO.NewPrDTO;
++import com.buy01.product_service.dto.responseDTO.OwnerData;
++import com.buy01.product_service.dto.responseDTO.PrFeedResponse;
+ import com.buy01.product_service.dto.responseDTO.PrResponse;
++import com.buy01.product_service.exception.AppException;
+ import com.buy01.product_service.repository.ProductRepository;
+ import com.buy01.product_service.mapper.ProductMapper;
+ import com.buy01.product_service.model.Product;
+ 
+ import lombok.RequiredArgsConstructor;
+ 
++import org.springframework.data.domain.Page;
++import org.springframework.data.domain.PageRequest;
++import org.springframework.data.domain.Pageable;
++import org.springframework.data.domain.Sort;
++import com.buy01.product_service.dto.requestDTO.UpdatePrDTO;
++
+ @Service
+-@RequiredArgsConstructor 
++@RequiredArgsConstructor
+ public class ProductService {
+ 
+     private final ProductRepository productRepository;
+     private final ProductMapper productMapper;
++    private final UserServiceClient userServiceClient;
++
++    public PrResponse createProduct(NewPrDTO newPrDTO, String ownerId) {
++        OwnerData ownerData = userServiceClient.getUserInfo(ownerId);
++        // System.out.println("------------OWNER DATA => " + ownerData.getRole());
++        // if (!ownerData.getRole().equals("SELLER")) {
++        // throw new AppException("ONly sellers can create products. Please register as
++        // a seller",
++        // HttpStatus.FORBIDDEN);
++        // }
++        Product pr = productMapper.toEntity(newPrDTO);
++        pr.setUserId(ownerId);
++        pr.setCreatedAt(Instant.now());
++
++        Product product = productRepository.save(pr);
++        return productMapper.toDTO(product, ownerData);
++    }
++
++    public PrResponse getProduct(String prID) {
++        Optional<Product> pr = productRepository.findById(prID);
++        if (pr.isEmpty()) {
++            throw new AppException("product not found with di: " + prID, HttpStatus.NOT_FOUND);
++        }
++
++        OwnerData seller = userServiceClient.getUserInfo(pr.get().getUserId());
++        // System.out.println("SELLER PF THIS PRODUCT IS => " + seller);
++        return productMapper.toDTO(pr.get(), seller);
++    }
++
++    private Map<String, OwnerData> getSellersBuID(Page<Product> producrsFeed) {
++        List<String> uniqueIds = producrsFeed.getContent().stream()
++                .map(Product::getUserId)
++                .distinct()
++                .toList();
++        // System.out.println("------------IDS UN=>" + uniqueIds);
++        List<OwnerData> sellers = uniqueIds.isEmpty()
++                ? List.of()
++                : userServiceClient.getSellersInfo(uniqueIds);
++        // System.out.println("------------USER DATA=>" + sellers);
++
++        Map<String, OwnerData> sellersByID = sellers.stream()
++                .collect(Collectors.toMap(
++                        OwnerData::id,
++                        owner -> owner));
++        return sellersByID;
++    }
++
++    public PrFeedResponse<PrResponse> getProducts(int page, int size) {
++        if (page < 0) {
++            throw new AppException("page number cannot be negative", HttpStatus.BAD_REQUEST);
++        }
++
++        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt"));
++        Page<Product> producrsFeed = productRepository.findAll(pageable);
++
++        Map<String, OwnerData> sellersByID = getSellersBuID(producrsFeed);
++
++        List<PrResponse> responseProducts = producrsFeed.getContent().stream()
++                .map(product -> {
++                    OwnerData seller = sellersByID.get(product.getUserId());
++                    return productMapper.toDTO(product, seller);
++                })
++                .toList();
++
++        return new PrFeedResponse<>(responseProducts, page, size, producrsFeed.hasNext());
++    }
++
++    public PrResponse updateProduct(String prID, String authID, UpdatePrDTO updatePr) {
++        OwnerData authUser = userServiceClient.getUserInfo(authID);
++        Optional<Product> pr = productRepository.findById(prID);
++
++        if (pr.isEmpty()) {
++            throw new AppException("Product niot found with id: " + prID, HttpStatus.NOT_FOUND);
++        }
++        if (!pr.get().getUserId().equals(authUser.id())) {
++            throw new AppException("ONly the product owner can update their own product", HttpStatus.FORBIDDEN);
++        }
++        if (updatePr.getPrice() != null) {
++            pr.get().setPrice(updatePr.getPrice());
++        }
++        if (updatePr.getName() != null) {
++            pr.get().setName(updatePr.getName());
++        }
++        if (updatePr.getDescription() != null) {
++            pr.get().setDescription(updatePr.getDescription());
++        }
++        if (updatePr.getQuantity() != null) {
++            pr.get().setQuantity(updatePr.getQuantity());
++        }
++
++        Product product = productRepository.save(pr.get());
++        return productMapper.toDTO(product, authUser);
++    }
++
++    public void deleteProduct(String prID, String authID) {
++        OwnerData authUser = userServiceClient.getUserInfo(authID);
++
++        Optional<Product> pr = productRepository.findById(prID);
+ 
+-    public PrResponse createProduct(NewPrDTO newPrDTO) {
++        if (pr.isEmpty()) {
++            throw new AppException("Product niot found with id: " + prID, HttpStatus.NOT_FOUND);
++        }
++        if (!pr.get().getUserId().equals(authUser.id())) {
++            throw new AppException("ONly the product owner can delete their own product", HttpStatus.FORBIDDEN);
++        }
+ 
+-        Product product = productRepository.save(productMapper.toEntity(newPrDTO));
+-        return productMapper.toDTO(product);
++        productRepository.delete(pr.get());
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/backend/product-service/src/main/resources/application.properties b/backend/product-service/src/main/resources/application.properties
+index eb820de..dda6888 100644
+--- a/backend/product-service/src/main/resources/application.properties
++++ b/backend/product-service/src/main/resources/application.properties
+@@ -3,7 +3,6 @@ spring.application.name=product-service
+ server.port=6060
+ 
+ # spring.data.mongodb.uri=mongodb://localhost:27017/product-service
+-# spring.data.mongodb.uri=mongodb://${PRODUCT_DB_USER}:${PRODUCT_DB_PASSWORD}@localhost:27017/product_db?authSource=product_db
+ spring.mongodb.uri=mongodb://${PRODUCT_DB_USER}:${PRODUCT_DB_PASSWORD}@localhost:27017/product_db?authSource=product_db
+ 
+ eureka.client.service-url.defaultZone=http://localhost:8761/eureka
+@@ -17,4 +16,7 @@ server.ssl.key-store-type=PKCS12
+ server.ssl.key-store-password=${PRODUCT_KEYSTORE_PASSWORD}
+ server.ssl.key-alias=product-service
+ # just to enable reload for development
+-spring.devtools.restart.enabled=true
+\ No newline at end of file
++spring.devtools.restart.enabled=true
++
++
++services.user.url=${USER_SERVICE_URL:http://localhost:8080}
+\ No newline at end of file
+diff --git a/backend/user-service/src/main/java/com/buy01/user_service/config/SecurityConfig.java b/backend/user-service/src/main/java/com/buy01/user_service/config/SecurityConfig.java
+index 91a71ff..1d02c03 100644
+--- a/backend/user-service/src/main/java/com/buy01/user_service/config/SecurityConfig.java
++++ b/backend/user-service/src/main/java/com/buy01/user_service/config/SecurityConfig.java
+@@ -2,6 +2,7 @@ package com.buy01.user_service.config;
+ 
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
++import org.springframework.http.HttpMethod;
+ import org.springframework.security.config.Customizer;
+ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+ import org.springframework.security.config.http.SessionCreationPolicy;
+@@ -23,6 +24,8 @@ public class SecurityConfig {
+                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                 .authorizeHttpRequests(a -> a
+                         .requestMatchers("/auth/**", "/actuator/health").permitAll()
++                        .requestMatchers(HttpMethod.GET, "/api/users/**").permitAll()
++                        .requestMatchers(HttpMethod.POST, "/api/users/public").permitAll()
+                         .anyRequest().authenticated())
+                 .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()));
+         return http.build();
+diff --git a/backend/user-service/src/main/java/com/buy01/user_service/dto/RegisterRequest.java b/backend/user-service/src/main/java/com/buy01/user_service/dto/RegisterRequest.java
+index 9bd88b2..8044ec2 100644
+--- a/backend/user-service/src/main/java/com/buy01/user_service/dto/RegisterRequest.java
++++ b/backend/user-service/src/main/java/com/buy01/user_service/dto/RegisterRequest.java
+@@ -19,7 +19,7 @@ public record RegisterRequest(
+     String email,
+ 
+     @NotBlank(message = "Password is required")
+-    @Size(min = 8, max = 72, message = "Password must be between 8 and 72 characters")
++    // @Size(min = 8, max = 72, message = "Password must be between 8 and 72 characters")
+     String password,
+ 
+     @NotNull(message = "Role is required")
+diff --git a/backend/user-service/src/main/java/com/buy01/user_service/service/JwtService.java b/backend/user-service/src/main/java/com/buy01/user_service/service/JwtService.java
+index 6d7c7b6..150af66 100644
+--- a/backend/user-service/src/main/java/com/buy01/user_service/service/JwtService.java
++++ b/backend/user-service/src/main/java/com/buy01/user_service/service/JwtService.java
+@@ -28,7 +28,7 @@ private final JwtEncoder encoder;
+         JwtClaimsSet claims = JwtClaimsSet.builder()
+                 .issuer("buy-01")
+                 .subject(user.getId())
+-                .claim("role", user.getRole().name())
++                .claim("role", "ROLE_" + user.getRole().name())
+                 .claim("email", user.getEmail())
+                 .issuedAt(now)
+                 .expiresAt(now.plusSeconds(expirationSeconds))

@@ -27,7 +27,7 @@ public class SecurityConfig {
                                 .cors(Customizer.withDefaults())
                                 .csrf(csrf -> csrf.disable())
                                 .authorizeHttpRequests(auth -> auth
-                                                .requestMatchers(HttpMethod.GET, "/api/miapp/products").permitAll()
+                                                .requestMatchers(HttpMethod.GET, "/api/miapp/products/**").permitAll()
                                                 .requestMatchers(HttpMethod.POST, "/api/miapp/products/**")
                                                 .hasRole("SELLER")
                                                 .anyRequest().authenticated())
