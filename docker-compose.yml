@@ -12,6 +12,9 @@ services:
       PRODUCT_DB_USER: ${PRODUCT_DB_USER}
       PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
 
+      MEDIA_DB_USER: ${MEDIA_DB_USER}
+      MEDIA_DB_PASSWORD: ${MEDIA_DB_PASSWORD}
+
     volumes:
       - mongo-data:/data/db
       - ./mongo-init:/docker-entrypoint-initdb.d:ro

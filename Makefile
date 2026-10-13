@@ -22,3 +22,7 @@ start-user:
 	set -a; . ./.env; set +a; \
 	export PRODUCT_KEYSTORE_PATH="$$(pwd)/$$PRODUCT_KEYSTORE_PATH"; \
 	cd backend/user-service && ./mvnw spring-boot:run
+
+start-media:
+	set -a; . ./.env; set +a; \
+	cd backend/media-service && ./mvnw spring-boot:run
