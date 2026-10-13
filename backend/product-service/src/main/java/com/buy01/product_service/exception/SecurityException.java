@@ -19,49 +19,46 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @Component
 @RequiredArgsConstructor
 public class SecurityException implements AuthenticationEntryPoint, AccessDeniedHandler {
-    private final ObjectMapper objectMapper;
+        private final ObjectMapper objectMapper;
 
-    @Override
-    public void commence(HttpServletRequest request,
-            HttpServletResponse response,
-            AuthenticationException authException)
-            throws IOException {
+        @Override
+        public void commence(HttpServletRequest request, HttpServletResponse response,
+                        AuthenticationException authException) throws IOException {
+                writeError(response,
+                                HttpStatus.UNAUTHORIZED,
+                                "Invalid or missing authentication token",
+                                request.getRequestURI());
+        }
 
-        writeError(
-                response,
-                HttpStatus.UNAUTHORIZED,
-                "Invalid or missing authentication token",
-                request.getRequestURI());
-    }
+        @Override
+        public void handle(HttpServletRequest request, HttpServletResponse response,
+                        AccessDeniedException accessDeniedException) throws IOException {
 
-    @Override
-    public void handle(HttpServletRequest request,
-            HttpServletResponse response,
-            AccessDeniedException accessDeniedException)
-            throws IOException {
-        writeError(
-                response,
-                HttpStatus.FORBIDDEN,
-                "Access to this resource is denied",
-                request.getRequestURI());
-    }
+                String errMessg = "Access to this resource is denied";
 
-    private void writeError(
-            HttpServletResponse response,
-            HttpStatus status,
-            String message,
-            String path) throws IOException {
+                if ("POST".equalsIgnoreCase(request.getMethod()) &&
+                                request.getRequestURI().equals("/api/miapp/products/create")) {
+                        errMessg = "ONly sellers can create products. Please register as a seller";
+                }
 
-        response.setStatus(status.value());
-        response.setContentType("application/json");
-        response.setCharacterEncoding("UTF-8");
+                writeError(response,
+                                HttpStatus.FORBIDDEN,
+                                errMessg,
+                                request.getRequestURI());
+        }
 
-        Map<String, Object> body = Map.of(
-                "errMessage", message,
-                "status", status.value(),
-                "error", status.getReasonPhrase(),
-                "path", path);
+        private void writeError(HttpServletResponse response, HttpStatus status,
+                        String message, String path) throws IOException {
+                response.setStatus(status.value());
+                response.setContentType("application/json");
+                response.setCharacterEncoding("UTF-8");
 
-        objectMapper.writeValue(response.getOutputStream(), body);
-    }
+                Map<String, Object> body = Map.of(
+                                "errMessage", message,
+                                "status", status.value(),
+                                "error", status.getReasonPhrase(),
+                                "path", path);
+
+                objectMapper.writeValue(response.getOutputStream(), body);
+        }
 }
