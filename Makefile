@@ -25,4 +25,5 @@ start-user:
 
 start-media:
 	set -a; . ./.env; set +a; \
+	export PRODUCT_KEYSTORE_PATH="$$(pwd)/$$PRODUCT_KEYSTORE_PATH"; \
 	cd backend/media-service && ./mvnw spring-boot:run

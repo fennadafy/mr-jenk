@@ -16,6 +16,7 @@ public class RustFsBucketInitializer implements ApplicationRunner {
     private final S3Client s3Client;
     private final String bucketName;
 
+    // ensures the images bucket exists when the application starts
     public RustFsBucketInitializer(S3Client s3Client, @Value("${rustfs.bucket}") String bucketName) {
         this.s3Client = s3Client;
         this.bucketName = bucketName;

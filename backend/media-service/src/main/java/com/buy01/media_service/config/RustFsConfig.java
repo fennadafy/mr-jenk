@@ -14,24 +14,25 @@ import software.amazon.awssdk.services.s3.S3Configuration;
 
 @Configuration
 public class RustFsConfig {
-    // the S3 Configuration Bean
-    @Bean
-    public S3Client s3Client(
-            @Value("${rustfs.endpoint}") String endpoint,
-            @Value("${rustfs.access-key}") String accessKey,
-            @Value("${rustfs.secret-key}") String secretKey,
-            @Value("${rustfs.region}") String region) {
+        // the S3 Configuration Bean
+        // creates the S3Client used to communicate with RustFS
+        @Bean
+        public S3Client s3Client(
+                        @Value("${rustfs.endpoint}") String endpoint,
+                        @Value("${rustfs.access-key}") String accessKey,
+                        @Value("${rustfs.secret-key}") String secretKey,
+                        @Value("${rustfs.region}") String region) {
 
-        return S3Client.builder()
-                .endpointOverride(URI.create(endpoint))
-                .region(Region.of(region))
-                .credentialsProvider(
-                        StaticCredentialsProvider.create(
-                                AwsBasicCredentials.create(accessKey, secretKey)))
-                .serviceConfiguration(
-                        S3Configuration.builder()
-                                .pathStyleAccessEnabled(true)
-                                .build())
-                .build();
-    }
+                return S3Client.builder()
+                                .endpointOverride(URI.create(endpoint))
+                                .region(Region.of(region))
+                                .credentialsProvider(
+                                                StaticCredentialsProvider.create(
+                                                                AwsBasicCredentials.create(accessKey, secretKey)))
+                                .serviceConfiguration(
+                                                S3Configuration.builder()
+                                                                .pathStyleAccessEnabled(true)
+                                                                .build())
+                                .build();
+        }
 }
