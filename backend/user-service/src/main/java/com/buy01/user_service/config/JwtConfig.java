@@ -19,8 +19,6 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 @Configuration
 public class JwtConfig {
 
-    @Value("${app.jwt.secret}")
-    String secret;
 
     @Bean
     public SecretKey jwtSecretKey(@Value("${app.jwt.secret}") String secret) {

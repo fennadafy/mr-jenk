@@ -1,11 +1,12 @@
 package com.buy01.user_service.service;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+
+import com.buy01.user_service.dto.UpdateProfileRequest;
 import com.buy01.user_service.dto.UserResponse;
-import com.buy01.user_service.exception.InvalidCredentialsException;
+import com.buy01.user_service.exception.UserNotFoundException;
 import com.buy01.user_service.model.User;
 import com.buy01.user_service.repository.UserRepository;
 
@@ -17,15 +18,9 @@ public class UserService {
 
     private final UserRepository userRepository;
 
-    public UserResponse getSellerInfo(String id) {
-        // System.out.println("------------------------------------------hey");
-        Optional<User> user = userRepository.findById(id);
-        if (user.isEmpty()) {
-            // System.out.println("-------------USER NOT FOUND");
-            throw new InvalidCredentialsException();
-        }
-        // System.out.println("--------USER IN USR-SERVICE => " + user.get());
-        return UserResponse.mapToResponse(user.get());
+    public UserResponse getSellerInfo(String userId) {
+        User user = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
+        return UserResponse.mapToResponse(user);
     }
 
     public List<UserResponse> getSellersInfo(List<String> ids) {
@@ -33,5 +28,11 @@ public class UserService {
                 .stream()
                 .map(UserResponse::mapToResponse)
                 .toList();
+    }
+
+    public UserResponse update(UpdateProfileRequest req ,  String userId){
+        User user = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
+        user.setName(req.name().trim());
+        return UserResponse.mapToResponse(userRepository.save(user));
     }
 }
