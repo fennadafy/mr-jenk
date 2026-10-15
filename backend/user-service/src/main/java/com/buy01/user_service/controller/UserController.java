@@ -12,40 +12,42 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.buy01.user_service.dto.PublicUserResponse;
 import com.buy01.user_service.dto.UpdateProfileRequest;
 import com.buy01.user_service.dto.UserResponse;
 import org.springframework.security.oauth2.jwt.Jwt;
 import com.buy01.user_service.service.UserService;
 
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/users")
-@RequiredArgsConstructor
 public class UserController {
 
     private final UserService userService;
 
+    public UserController(UserService userService) {
+        this.userService = userService;
+    }
+
     @GetMapping("/{userID}")
-    public ResponseEntity<UserResponse> getSellerInfo(@PathVariable String userID) {
-        UserResponse userResponse = userService.getSellerInfo(userID);
-        return ResponseEntity.ok(userResponse);
+    public ResponseEntity<PublicUserResponse> getSeller(@PathVariable String userID) {
+        return ResponseEntity.ok(userService.getSeller(userID));
     }
 
     @PostMapping("/public")
-    public ResponseEntity<List<UserResponse>> getUsersBYIds(@RequestBody List<String> ids) {
-        List<UserResponse> userResponse = userService.getSellersInfo(ids);
-        return ResponseEntity.ok(userResponse);
+    public ResponseEntity<List<PublicUserResponse>> getSellers(@RequestBody List<String> ids) {
+        return ResponseEntity.ok(userService.getSellers(ids));
     }
 
-    @GetMapping("/me")
+    @GetMapping("/me")      
     public ResponseEntity<UserResponse> me(@AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(userService.getSellerInfo(jwt.getSubject()));
+        return ResponseEntity.ok(userService.getProfile(jwt.getSubject()));
     }
 
     @PutMapping("/me")
-    public ResponseEntity<UserResponse> update(@Valid @RequestBody UpdateProfileRequest req, @AuthenticationPrincipal  Jwt jwt){
+    public ResponseEntity<UserResponse> update(@Valid @RequestBody UpdateProfileRequest req,
+            @AuthenticationPrincipal Jwt jwt) {
         return ResponseEntity.ok(userService.update(req, jwt.getSubject()));
     }
 }
