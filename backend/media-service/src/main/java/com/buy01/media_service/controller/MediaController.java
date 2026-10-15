@@ -27,12 +27,12 @@ public class MediaController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<APIResponse<MediaResponse>> uploadImage(@RequestParam("file") MultipartFile file,
-            @RequestParam(value = "productId", required = false) String productId, Authentication auth) {
+            @RequestParam(value = "prID", required = false) String prID, Authentication auth) {
         System.out.println("START HANDLING IMAGE UPLOAD ");
         String authID = auth.getName();
-        MediaResponse resp = mediaService.uploadIMages(file, productId, authID);
+        MediaResponse resp = mediaService.uploadIMages(file, prID, authID);
         APIResponse mediaResponse = new APIResponse<>("IMAGE UPLOADES successfully", resp);
-        return ResponseEntity.status(HttpStatus.OK).body(mediaResponse);
+        return ResponseEntity.status(HttpStatus.CREATED).body(mediaResponse);
     }
 
 }
