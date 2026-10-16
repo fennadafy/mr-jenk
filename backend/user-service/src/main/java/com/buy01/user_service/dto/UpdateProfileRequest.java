@@ -8,5 +8,4 @@ public record UpdateProfileRequest(
     @NotBlank(message = "Name is required")
     @Size(max = 100, message = "Name is too long")
     String name
-
 ) {}

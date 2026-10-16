@@ -29,8 +29,8 @@ public class UserService {
     }
 
     public List<PublicUserResponse> getSellers(List<String> ids) {
-        if (ids.size() > 100) {
-            throw new InvalidRequestException("At most 100 ids per request");
+        if (ids.size() > 50) {
+            throw new InvalidRequestException("At most 50 ids per request");
         }
         return userRepository.findByIdInAndRole(new LinkedHashSet<>(ids), Role.SELLER)
                 .stream()

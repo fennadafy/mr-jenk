@@ -25,6 +25,7 @@ public class JwtService {
 
     public String generateToken(User user) {
         Instant now = Instant.now();
+        System.out.println("==========>" + expirationSeconds);
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("buy-01")
                 .subject(user.getId())
