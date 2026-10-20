@@ -10,6 +10,7 @@ import org.springframework.web.client.RestClient;
 
 import com.buy01.product_service.dto.responseDTO.OwnerData;
 import com.buy01.product_service.exception.AppException;
+import org.springframework.web.client.ResourceAccessException;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -53,6 +54,17 @@ public class UserServiceClient {
                     "User not found with id: " + userId,
                     // : "Access denied to user data",
                     HttpStatus.valueOf(ex.getStatusCode().value()));
+        } catch (ResourceAccessException ex) {
+            Throwable cause = ex.getMostSpecificCause();
+
+            System.err.println("Failed to connect to User Service");
+            System.err.println("Configured URL: " + restClient);
+            System.err.println("Root cause type: " + cause.getClass().getName());
+            System.err.println("Root cause message: " + cause.getMessage());
+
+            throw new AppException(
+                    "Failed to connect to User Service: " + cause.getMessage(),
+                    HttpStatus.SERVICE_UNAVAILABLE);
         }
     }
 

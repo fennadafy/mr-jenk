@@ -9,14 +9,14 @@ import org.springframework.context.annotation.Primary;
 @Configuration
 public class RestClientConfig {
 
-    // Used by clients that must connect directly to a URL.
+    // used by clients that must connect directly to a URL.
     @Bean
     @Primary
     public RestClient.Builder restClientBuilder() {
         return RestClient.builder();
     }
 
-    // Used only for calls addressed by service name
+    // used only for calls addressed by service name
     @Bean("loadBalancedRestClientBuilder")
     // tells Spring Cloud to resolve service names through its load-balancing
     // infrastructure

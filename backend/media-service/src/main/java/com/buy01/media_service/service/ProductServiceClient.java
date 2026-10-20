@@ -4,11 +4,14 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 
 import com.buy01.media_service.exception.AppException;
+import com.buy01.media_service.dto.responseDTO.APIResponse;
 import com.buy01.media_service.dto.responseDTO.PrREsponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.core.ParameterizedTypeReference;
 
 @Component
 public class ProductServiceClient {
@@ -24,38 +27,29 @@ public class ProductServiceClient {
 
     public PrREsponse getProductBYId(String prID) {
         try {
-            return restClient.get()
+            APIResponse<PrREsponse> resp = restClient.get()
                     .uri("/api/miapp/products/{prID}", prID)
                     .retrieve()
-                    .body(PrREsponse.class);
+                    .body(new ParameterizedTypeReference<APIResponse<PrREsponse>>() {
+                    });
+            // System.out.println("----------------------------RESPONSE => " +
+            // resp);
+            if (resp == null || resp.data() == null) {
+                throw new AppException("Product data is empty for id: " + prID, HttpStatus.BAD_GATEWAY);
+            }
+            return resp.data();
+
         } catch (HttpClientErrorException.NotFound ex) {
-            throw new AppException(
-                    "Product not found with id: " + prID,
-                    HttpStatus.NOT_FOUND);
-
+            throw new AppException("Product not found with id: " + prID, HttpStatus.NOT_FOUND);
         } catch (HttpClientErrorException ex) {
-            System.err.println("Product-service HTTP status: " + ex.getStatusCode());
-            System.err.println("Product-service response: " + ex.getResponseBodyAsString());
-
-            throw new AppException(
-                    "Product service rejected the request",
+            // System.err.println("product service rsp: " + ex.getResponseBodyAsString());
+            throw new AppException("Product service rejected the request",
                     HttpStatus.valueOf(ex.getStatusCode().value()));
 
+        } catch (HttpServerErrorException ex) {
+            throw new AppException("Product service encountered an error", HttpStatus.BAD_GATEWAY);
         } catch (ResourceAccessException ex) {
-            System.err.println("PRODUCT SERVICE CONNECTION ERROR:");
-            ex.printStackTrace();
-
-            throw new AppException(
-                    "Unable to communicate with product-service",
-                    HttpStatus.SERVICE_UNAVAILABLE);
-
-        } catch (IllegalStateException ex) {
-            System.err.println("PRODUCT SERVICE DISCOVERY ERROR:");
-            ex.printStackTrace();
-
-            throw new AppException(
-                    "No available product-service instance",
-                    HttpStatus.SERVICE_UNAVAILABLE);
+            throw new AppException("Unable to communicate with product service", HttpStatus.SERVICE_UNAVAILABLE);
         }
     }
 

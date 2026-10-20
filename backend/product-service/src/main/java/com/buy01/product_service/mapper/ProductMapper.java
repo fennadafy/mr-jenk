@@ -30,6 +30,7 @@ public class ProductMapper {
 
                 owner.name(),
                 owner.email(),
-                owner.avatar());
+                owner.avatar(),
+                owner.id());
     }
 }

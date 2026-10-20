@@ -28,8 +28,7 @@ public class UserServiceClient {
                     .body(UserREsponse.class);
         } catch (HttpClientErrorException ex) {
 
-            throw new AppException(
-                    "User not found with id: " + userId,
+            throw new AppException("User not found with id: " + userId,
                     // : "Access denied to user data",
                     HttpStatus.valueOf(ex.getStatusCode().value()));
         } catch (ResourceAccessException | IllegalStateException ex) {

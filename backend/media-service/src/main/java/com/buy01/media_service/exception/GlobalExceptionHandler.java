@@ -9,6 +9,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import com.mongodb.MongoSocketException;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -41,6 +42,20 @@ public class GlobalExceptionHandler {
                                 req.getRequestURL().toString(),
                                 null);
                 return ResponseEntity.status(myAppExcp.getStatus()).body(err);
+        }
+
+        @ExceptionHandler(MaxUploadSizeExceededException.class)
+        public ResponseEntity<ErrorResponse> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException exception,
+                        HttpServletRequest req) {
+
+                ErrorResponse err = new ErrorResponse(
+                                "The uploaded file exceeds the maximum allowed size.",
+                                HttpStatus.CONTENT_TOO_LARGE,
+                                HttpStatus.CONTENT_TOO_LARGE.getReasonPhrase(),
+                                req.getRequestURI(),
+                                null);
+
+                return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(err);
         }
 
         @ExceptionHandler(HttpMediaTypeNotSupportedException.class)

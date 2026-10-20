@@ -33,3 +33,7 @@ start-media:
 	export BUY01_ROOT="$(CURDIR)"; \
 	export JAVA_TOOL_OPTIONS="-Djavax.net.ssl.trustStore=$(CURDIR)/backend/media-service/certs/media-truststore.jks -Djavax.net.ssl.trustStorePassword=changeit"; \
 	cd backend/media-service && ./mvnw spring-boot:run
+
+force-build-media-service:
+    docker compose build --no-cache media-service
+	docker compose up -d --force-recreate media-service
