@@ -14,14 +14,22 @@ import org.springframework.web.client.ResourceAccessException;
 
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.beans.factory.annotation.Qualifier;
 
 @Component
 public class UserServiceClient {
 
     private final RestClient restClient;
 
-    public UserServiceClient(
-            RestClient.Builder builder,
+    // public UserServiceClient(
+    // RestClient.Builder builder,
+    // @Value("${services.user.url}") String userServiceUrl) {
+
+    // this.restClient = builder
+    // .baseUrl(userServiceUrl)
+    // .build();
+    // }
+    public UserServiceClient(@Qualifier("loadBalancedRestClientBuilder") RestClient.Builder builder,
             @Value("${services.user.url}") String userServiceUrl) {
 
         this.restClient = builder

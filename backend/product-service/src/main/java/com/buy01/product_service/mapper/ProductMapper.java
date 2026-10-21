@@ -1,8 +1,11 @@
 package com.buy01.product_service.mapper;
 
+import java.util.List;
+
 import org.springframework.stereotype.Component;
 
 import com.buy01.product_service.dto.requestDTO.NewPrDTO;
+import com.buy01.product_service.dto.responseDTO.MediaResponse;
 import com.buy01.product_service.dto.responseDTO.OwnerData;
 import com.buy01.product_service.dto.responseDTO.PrResponse;
 import com.buy01.product_service.model.Product;
@@ -20,7 +23,7 @@ public class ProductMapper {
         return pr;
     }
 
-    public PrResponse toDTO(Product product, OwnerData owner) {
+    public PrResponse toDTO(Product product, OwnerData owner, List<MediaResponse> media) {
         return new PrResponse(
                 product.getId(),
                 product.getName(),
@@ -31,6 +34,7 @@ public class ProductMapper {
                 owner.name(),
                 owner.email(),
                 owner.avatar(),
-                owner.id());
+                owner.id(),
+                media);
     }
 }

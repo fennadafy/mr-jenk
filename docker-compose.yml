@@ -51,11 +51,11 @@ services:
       dockerfile: Dockerfile
     container_name: buy01-discovery-service
     restart: unless-stopped
-    ports: 
+    ports:
       - 8761:8761
   # ---------------------------------------user SERVICE
   user-service:
-  
+
     build:
       context: ./backend/user-service
       dockerfile: Dockerfile
@@ -94,8 +94,12 @@ services:
       PRODUCT_KEYSTORE_PATH: /run/secrets/product-service.p12
       PRODUCT_KEYSTORE_PASSWORD: ${PRODUCT_KEYSTORE_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
+      PRODUCT_TRUSTSTORE_PASSWORD: ${PRODUCT_TRUSTSTORE_PASSWORD}
+      JAVA_TOOL_OPTIONS: >-
+        -Djavax.net.ssl.trustStore=/run/secrets/product-truststore.jks -Djavax.net.ssl.trustStorePassword=${PRODUCT_TRUSTSTORE_PASSWORD} -Djavax.net.ssl.trustStoreType=JKS
     volumes:
       - ./certs/product-service.p12:/run/secrets/product-service.p12:ro
+      - ./certs/product-truststore.jks:/run/secrets/product-truststore.jks:ro
     depends_on:
       - mongodb
       - discovery-service
@@ -122,25 +126,23 @@ services:
       RUSTFS_BUCKET: ${RUSTFS_BUCKET:-images}
       RUSTFS_REGION: ${RUSTFS_REGION:-us-east-1}
       BUY01_ROOT: /
-      PRODUCT_KEYSTORE_PATH: /run/secrets/product-service.p12
-      PRODUCT_KEYSTORE_PASSWORD: ${PRODUCT_KEYSTORE_PASSWORD}
+      # PRODUCT_KEYSTORE_PATH: /run/secrets/product-service.p12
+      # PRODUCT_KEYSTORE_PASSWORD: ${PRODUCT_KEYSTORE_PASSWORD}
+      MEDIA_KEYSTORE_PATH: /run/secrets/media-service.p12
+      MEDIA_KEYSTORE_PASSWORD: ${MEDIA_KEYSTORE_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
       JAVA_TOOL_OPTIONS: >-
-        -Djavax.net.ssl.trustStore=/run/secrets/media-truststore.jks
-        -Djavax.net.ssl.trustStorePassword=${MEDIA_TRUSTSTORE_PASSWORD}
-        -Djavax.net.ssl.trustStoreType=JKS
+        -Djavax.net.ssl.trustStore=/run/secrets/media-truststore.jks -Djavax.net.ssl.trustStorePassword=${MEDIA_TRUSTSTORE_PASSWORD} -Djavax.net.ssl.trustStoreType=JKS
 
     volumes:
-      - ./certs/product-service.p12:/run/secrets/product-service.p12:ro
-      - ./backend/media-service/certs/media-truststore.jks:/run/secrets/media-truststore.jks:ro
+      - ./certs/media-service.p12:/run/secrets/media-service.p12:ro
+      - ./certs/media-truststore.jks:/run/secrets/media-truststore.jks:ro
+
     depends_on:
       - mongodb
       - rustfs
       - discovery-service
       - product-service
-
-  
-
 
 # here you tell docker that u need storage volumes by declaring them
 # SO DATA is stored in the docker volume not inside the rustfs container, so that even if the container is deleted, the data will still be there in the volume and can be used by another container.
