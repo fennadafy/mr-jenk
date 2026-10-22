@@ -10,6 +10,7 @@ import com.buy01.media_service.exception.AppException;
 
 import lombok.RequiredArgsConstructor;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 
@@ -57,6 +58,21 @@ public class ImageStorageSErvice {
                     HttpStatus.SERVICE_UNAVAILABLE);
         } catch (IOException e) {
             throw new AppException("Unable to process the uploaded image", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    public void deleteImage(String imagePath) {
+        try {
+            DeleteObjectRequest request = DeleteObjectRequest.builder()
+                    .bucket(bucket)
+                    .key(imagePath)
+                    .build();
+
+            s3Client.deleteObject(request);
+        } catch (S3Exception e) {
+            throw new AppException("unable to delete the image from storage", HttpStatus.BAD_GATEWAY);
+        } catch (SdkClientException e) {
+            throw new AppException("Could not communicate with RustFS", HttpStatus.SERVICE_UNAVAILABLE);
         }
     }
 }

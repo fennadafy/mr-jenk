@@ -24,8 +24,11 @@ public class SecurityConfig {
                 return http
                                 .csrf(csrf -> csrf.disable())
                                 .authorizeHttpRequests(auth -> auth
+                                                .requestMatchers(HttpMethod.POST, "/api/media/images/products")
+                                                .permitAll()
                                                 .requestMatchers(HttpMethod.POST, "/api/media/images")
                                                 .hasRole("SELLER")
+                                                .requestMatchers(HttpMethod.GET, "/api/media/images/**").permitAll()
                                                 .anyRequest().authenticated())
                                 .oauth2ResourceServer(oauth2 -> oauth2
                                                 .jwt(jwt -> jwt

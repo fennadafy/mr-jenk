@@ -6,6 +6,11 @@ import java.io.InputStream;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -90,5 +95,66 @@ public class MediaService {
         } catch (IOException e) {
             throw new AppException("unable to read the uploaded file", HttpStatus.BAD_REQUEST);
         }
+    }
+
+    public List<MediaResponse> getImages(String prID) {
+        System.out.println("============================== getImages started: " + prID);
+        // PrREsponse pr = productServiceCLient.getProductBYId(prID);
+        // System.out.println("==============================[2] getImages started: " +
+        // pr.id());
+
+        List<MediaResponse> images = mediaRepository.findByProductId(prID).stream().map(mediaMapper::toDTO).toList();
+        System.out.println("==============================[3] getImages started: " + images.size());
+
+        return images;
+    }
+
+    public Map<String, List<MediaResponse>> getImagesByPrIds(List<String> prIds) {
+        if (prIds == null || prIds.isEmpty()) {
+            throw new AppException("product id not exist", HttpStatus.NOT_FOUND);
+        }
+
+        Map<String, List<MediaResponse>> images = mediaRepository.findByProductIdIn(prIds).stream()
+                .collect(Collectors.groupingBy(Media::getProductId,
+                        Collectors.mapping(mediaMapper::toDTO, Collectors.toList())));
+        return images;
+    }
+
+    public void deleteImages(String prID, List<String> fileIds, String ownerID) {
+        if (fileIds == null || fileIds.isEmpty()) {
+            throw new AppException("at least one image id is required", HttpStatus.BAD_REQUEST);
+        }
+
+        List<String> uniqueFileIds = fileIds.stream().filter(Objects::nonNull)
+                .map(String::trim)
+                .filter(id -> !id.isEmpty())
+                .distinct()
+                .toList();
+
+        if (uniqueFileIds.isEmpty()) {
+            throw new AppException("at least one valid image ID is required", HttpStatus.BAD_REQUEST);
+        }
+        
+        UserREsponse user = userServiceClient.getUserById(ownerID);
+        PrREsponse pr = productServiceCLient.getProductBYId(prID);
+
+        if (!pr.ownerId().equals(user.id())) {
+            throw new AppException("Only the product owner can delete images for this product", HttpStatus.FORBIDDEN);
+        }
+
+        List<Media> images = mediaRepository.findByProductIdAndIdIn(prID, uniqueFileIds);
+
+        Set<String> foundIds = images.stream().map(Media::getId)
+                .collect(Collectors.toSet());
+
+        if (!foundIds.containsAll(uniqueFileIds)) {
+            throw new AppException("one or more images were not found for this product", HttpStatus.NOT_FOUND);
+        }
+
+        for (Media image : images) {
+            storageSErvice.deleteImage(image.getImagePath());
+        }
+
+        mediaRepository.deleteAll(images);
     }
 }

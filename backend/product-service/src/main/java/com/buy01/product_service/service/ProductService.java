@@ -81,7 +81,8 @@ public class ProductService {
 
         OwnerData seller = userServiceClient.getUserInfo(pr.get().getUserId());
         // System.out.println("SELLER PF THIS PRODUCT IS => " + seller);
-        List<MediaResponse> media = List.of();
+        // List<MediaResponse> media = List.of();
+        List<MediaResponse> media = mediaServiceClient.getImages(prID);
 
         return productMapper.toDTO(pr.get(), seller, media);
     }
@@ -113,11 +114,15 @@ public class ProductService {
         Page<Product> producrsFeed = productRepository.findAll(pageable);
 
         Map<String, OwnerData> sellersByID = getSellersBuID(producrsFeed);
-        List<MediaResponse> media = List.of();
+
+        List<String> productIds = producrsFeed.stream().map(Product::getId).toList();
+
+        Map<String, List<MediaResponse>> imagesByPrIds = mediaServiceClient.getImagesByIds(productIds);
 
         List<PrResponse> responseProducts = producrsFeed.getContent().stream()
                 .map(product -> {
                     OwnerData seller = sellersByID.get(product.getUserId());
+                    List<MediaResponse> media = imagesByPrIds.get(product.getId());
                     return productMapper.toDTO(product, seller, media);
                 })
                 .toList();
@@ -125,7 +130,8 @@ public class ProductService {
         return new PrFeedResponse<>(responseProducts, page, size, producrsFeed.hasNext());
     }
 
-    public PrResponse updateProduct(String prID, String authID, UpdatePrDTO updatePr) {
+    public PrResponse updateProduct(String prID, String authID, UpdatePrDTO updatePr, List<MultipartFile> files,
+            List<String> fileIds, String auth) {
         OwnerData authUser = userServiceClient.getUserInfo(authID);
         Optional<Product> pr = productRepository.findById(prID);
 
@@ -149,7 +155,17 @@ public class ProductService {
         }
 
         Product product = productRepository.save(pr.get());
-        List<MediaResponse> media = List.of();
+
+        if (fileIds != null && !fileIds.isEmpty()) {
+            mediaServiceClient.deleteImages(prID, fileIds, auth);
+        }
+
+        if (files != null && !files.isEmpty()) {
+            mediaServiceClient.uploadImages(files, prID, auth);
+        }
+
+        List<MediaResponse> media = mediaServiceClient.getImagesByIds(List.of(prID))
+                .get(prID);
 
         return productMapper.toDTO(product, authUser, media);
     }

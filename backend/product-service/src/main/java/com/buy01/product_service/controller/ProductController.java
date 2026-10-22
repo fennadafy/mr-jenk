@@ -53,7 +53,6 @@ public class ProductController {
 
     @GetMapping("/{prID}")
     public ResponseEntity<APIresponse<PrResponse>> getProduct(@PathVariable String prID) {
-
         PrResponse prData = productService.getProduct(prID);
         APIresponse<PrResponse> apiResponse = new APIresponse<>("Product retrieved successfully", prData);
         return ResponseEntity.ok(apiResponse);
@@ -71,12 +70,17 @@ public class ProductController {
         return ResponseEntity.ok(apiResponse);
     }
 
-    @PatchMapping("/{prID}")
+    @PatchMapping(value = "/{prID}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    // public ResponseEntity<APIresponse<PrResponse>> updateProduct(@PathVariable
+    // String prID, Authentication auth,
+    // @Valid @RequestBody UpdatePrDTO updatePrDTO) {
     public ResponseEntity<APIresponse<PrResponse>> updateProduct(@PathVariable String prID, Authentication auth,
-            @Valid @RequestBody UpdatePrDTO updatePrDTO) {
+            @RequestPart("product") @Valid UpdatePrDTO updatePrDTO,
+            @RequestPart(value = "files", required = false) List<MultipartFile> files,
+            @RequestPart(value = "filesIds", required = false) List<String> filesIds, @RequestHeader(HttpHeaders.AUTHORIZATION) String authorisation) {
 
         String authID = auth.getName();
-        PrResponse updatedPr = productService.updateProduct(prID, authID, updatePrDTO);
+        PrResponse updatedPr = productService.updateProduct(prID, authID, updatePrDTO, files, filesIds, authorisation);
         APIresponse<PrResponse> apiResponse = new APIresponse<>("Product updated successfully", updatedPr);
 
         return ResponseEntity.ok(apiResponse);
