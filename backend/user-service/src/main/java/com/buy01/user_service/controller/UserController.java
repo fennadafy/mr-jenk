@@ -23,7 +23,6 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
-
     private final UserService userService;
 
     public UserController(UserService userService) {
@@ -31,13 +30,13 @@ public class UserController {
     }
 
     @GetMapping("/{userID}")
-    public ResponseEntity<PublicUserResponse> getSeller(@PathVariable String userID) {
-        return ResponseEntity.ok(userService.getSeller(userID));
+    public ResponseEntity<PublicUserResponse> getUser(@PathVariable String userID) {
+        return ResponseEntity.ok(userService.getUser(userID));
     }
 
     @PostMapping("/public")
-    public ResponseEntity<List<PublicUserResponse>> getSellers(@RequestBody List<String> ids) {
-        return ResponseEntity.ok(userService.getSellers(ids));
+    public ResponseEntity<List<PublicUserResponse>> getUsers(@RequestBody List<String> ids) {
+        return ResponseEntity.ok(userService.getUsers(ids));
     }
 
     @GetMapping("/me")      

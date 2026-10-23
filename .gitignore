@@ -7,7 +7,3 @@ target/
 
 certs/*                                   
 !certs/.gitkeep
-
-*.p12
-*.jks
-*.key

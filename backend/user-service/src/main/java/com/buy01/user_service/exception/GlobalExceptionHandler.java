@@ -1,7 +1,5 @@
 package com.buy01.user_service.exception;
 
-import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -13,110 +11,81 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import com.buy01.user_service.dto.ApiError;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // {
-    // "timestamp": "2026-10-05T10:15:30Z",
-    // "status": 400,
-    // "error": "Bad Request",
-    // "message": "File exceeds the 2 MB limit",
-    // "path": "/media/images",
-    // "fields": { "price": "must be greater than 0"}
-    // }
+    private ResponseEntity<ApiError> build(HttpStatus status, String message,
+            HttpServletRequest req, Map<String, String> fields) {
+        return ResponseEntity.status(status)
+                .body(ApiError.of(status, message, req.getRequestURI(), fields));
+    }
 
+    // ---- business exceptions ----
     @ExceptionHandler(EmailAlreadyExistsException.class)
-    public ResponseEntity<Map<String, String>> conflict(EmailAlreadyExistsException e) {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", e.getMessage()));
+    public ResponseEntity<ApiError> conflict(EmailAlreadyExistsException e, HttpServletRequest req) {
+        return build(HttpStatus.CONFLICT, "Email already registered", req, null);
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, String>> invalid(MethodArgumentNotValidException e) {
-        Map<String, String> errors = new LinkedHashMap<>();
-        e.getBindingResult().getFieldErrors()
-                .forEach(f -> errors.put(f.getField(), f.getDefaultMessage()));
-        return ResponseEntity.badRequest().body(errors);
-    }
-
-    @ExceptionHandler(InvalidRoleException.class)
-    public ResponseEntity<Map<String, String>> invalidRole(InvalidRoleException e) {
-        return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+    @ExceptionHandler({InvalidRoleException.class, InvalidRequestException.class})
+    public ResponseEntity<ApiError> badRequest(RuntimeException e, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, e.getMessage(), req, null);
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)
-    public ResponseEntity<Map<String, String>> invalidCredentials(InvalidCredentialsException e) {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", e.getMessage()));
+    public ResponseEntity<ApiError> invalidCredentials(InvalidCredentialsException e, HttpServletRequest req) {
+        return build(HttpStatus.UNAUTHORIZED, e.getMessage(), req, null);
     }
 
     @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<Map<String, String>> userNotFound(UserNotFoundException e) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+    public ResponseEntity<ApiError> notFound(UserNotFoundException e, HttpServletRequest req) {
+        return build(HttpStatus.NOT_FOUND, e.getMessage(), req, null);
     }
 
-    @ExceptionHandler(InvalidRequestException.class)
-    public ResponseEntity<Map<String, String>> invalidRequest(InvalidRequestException e) {
-        return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
+    // validation: with "fields"
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiError> validation(MethodArgumentNotValidException e, HttpServletRequest req) {
+        Map<String, String> fields = new LinkedHashMap<>();
+        e.getBindingResult().getFieldErrors()
+                .forEach(f -> fields.putIfAbsent(f.getField(), f.getDefaultMessage()));
+        return build(HttpStatus.BAD_REQUEST, "Validation failed", req, fields);
     }
 
+    // bad JSON, unknown enum value, missing body 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, Object>> handleMalformedJson(HttpMessageNotReadableException ex) {
-        Map<String, Object> errorBody = new HashMap<>();
-        errorBody.put("timestamp", LocalDateTime.now());
-        errorBody.put("status", HttpStatus.BAD_REQUEST.value());
-        errorBody.put("error", "Bad Request");
-        errorBody.put("message", "Malformed JSON request body. Please check your syntax, quotes, and commas.");
-
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorBody);
+    public ResponseEntity<ApiError> unreadable(HttpMessageNotReadableException e, HttpServletRequest req) {
+        return build(HttpStatus.BAD_REQUEST, "Malformed or missing request body", req, null);
     }
 
-    // Handle 404 Not Found (e.g., URL endpoint doesn't exist)
+    // Handle 404 Not Found 
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleNotFound(NoResourceFoundException ex) {
-        Map<String, Object> errorBody = new HashMap<>();
-        errorBody.put("timestamp", LocalDateTime.now());
-        errorBody.put("status", HttpStatus.NOT_FOUND.value());
-        errorBody.put("error", "Not Found");
-        errorBody.put("message", "The requested endpoint or resource does not exist.");
-
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBody);
+    public ResponseEntity<ApiError> handleNotFound(NoResourceFoundException ex, HttpServletRequest req) {
+        return build(HttpStatus.NOT_FOUND, "The requested endpoint or resource does not exist.", req, null);
     }
 
-    // Handle 405 Method Not Allowed (e.g., sending a GET instead of a POST)
+    //  Handle 405 Method Not Allowed 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<Map<String, Object>> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex) {
-        Map<String, Object> errorBody = new HashMap<>();
-        errorBody.put("timestamp", LocalDateTime.now());
-        errorBody.put("status", HttpStatus.METHOD_NOT_ALLOWED.value());
-        errorBody.put("error", "Method Not Allowed");
-        errorBody.put("message", "HTTP method '" + ex.getMethod() + "' is not supported for this endpoint.");
-
-        return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).body(errorBody);
+    public ResponseEntity<ApiError> handleMethodNotSupported(HttpRequestMethodNotSupportedException ex, HttpServletRequest req) {
+        return build(HttpStatus.METHOD_NOT_ALLOWED, "HTTP method '" + ex.getMethod() + "' is not supported for this endpoint.", req, null
+        );
     }
 
-    // Handle 415 Unsupported Media Type (e.g., missing or invalid Content-Type
-    // like application/json)
+    // Handle 415 Unsupported Media Type
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
-    public ResponseEntity<Map<String, Object>> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex) {
-        Map<String, Object> errorBody = new HashMap<>();
-        errorBody.put("timestamp", LocalDateTime.now());
-        errorBody.put("status", HttpStatus.UNSUPPORTED_MEDIA_TYPE.value());
-        errorBody.put("error", "Unsupported Media Type");
-        errorBody.put("message", "Content-Type is not supported. Please use application/json.");
-
-        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(errorBody);
+    public ResponseEntity<ApiError> handleMediaTypeNotSupported(HttpMediaTypeNotSupportedException ex, HttpServletRequest req) {
+        return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Content-Type is not supported. Please use application/json.", req, null
+        );
     }
 
-    // 2. Your catch-all for true unexpected server errors (500)
+    // ---- everything else ----
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> handleAll(Exception ex) {
-        Map<String, Object> errorBody = new HashMap<>();
-        errorBody.put("timestamp", LocalDateTime.now());
-        errorBody.put("status", 500);
-        errorBody.put("error", "Internal Server Error");
-        errorBody.put("message", "An unexpected error occurred");
-
-        return ResponseEntity.status(500).body(errorBody);
+    public ResponseEntity<ApiError> unexpected(Exception e, HttpServletRequest req) {
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error", req, null);
     }
 }
