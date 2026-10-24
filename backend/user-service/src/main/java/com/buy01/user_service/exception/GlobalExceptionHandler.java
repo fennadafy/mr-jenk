@@ -83,6 +83,11 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(ForbiddenOperationException.class)
+    public ResponseEntity<ApiError> forbidden(RuntimeException e, HttpServletRequest req) {
+        return build(HttpStatus.FORBIDDEN, e.getMessage(), req, null);
+    }
+
     // ---- everything else ----
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiError> unexpected(Exception e, HttpServletRequest req) {

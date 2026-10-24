@@ -1,5 +1,9 @@
 const services = [
-  { db: "user_db", user: "user_service", pass: "user_pass" },
+  {
+    db: "user_db",
+    user: process.env.USER_DB_USER,
+    pass: process.env.USER_DB_PASSWORD
+  },
   {
     db: "product_db",
     user: process.env.PRODUCT_DB_USER,
