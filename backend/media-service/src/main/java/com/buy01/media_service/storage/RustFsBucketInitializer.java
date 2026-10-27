@@ -9,6 +9,8 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.BucketAlreadyOwnedByYouException;
 import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
 import software.amazon.awssdk.services.s3.model.HeadBucketRequest;
+import software.amazon.awssdk.services.s3.model.PutBucketPolicyRequest;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
 @Component
 public class RustFsBucketInitializer implements ApplicationRunner {
@@ -24,15 +26,20 @@ public class RustFsBucketInitializer implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        ensureBucketExists();
+        ensurePublicReadPolicy();
+    }
+
+    private void ensureBucketExists() {
         try {
             s3Client.headBucket(HeadBucketRequest.builder()
                     .bucket(bucketName)
                     .build());
 
             System.out.println("RustFS bucket already exists: " + bucketName);
-        } catch (software.amazon.awssdk.services.s3.model.S3Exception exception) {
-            if (exception.statusCode() != 404) {
-                throw exception;
+        } catch (S3Exception exp) {
+            if (exp.statusCode() != 404) {
+                throw exp;
             }
 
             try {
@@ -44,6 +51,31 @@ public class RustFsBucketInitializer implements ApplicationRunner {
             } catch (BucketAlreadyOwnedByYouException ignored) {
                 System.out.println("RustFS bucket already exists: " + bucketName);
             }
+        }
+    }
+
+    private void ensurePublicReadPolicy() {
+        String policy = """
+                {
+                  "Version": "2012-10-17",
+                  "Statement": [{
+                    "Sid": "PublicReadProductImages",
+                    "Effect": "Allow",
+                    "Principal": "*",
+                    "Action": "s3:GetObject",
+                    "Resource": "arn:aws:s3:::%s/products/*"
+                  }]
+                }
+                """.formatted(bucketName);
+
+        try {
+            s3Client.putBucketPolicy(PutBucketPolicyRequest.builder()
+                    .bucket(bucketName)
+                    .policy(policy)
+                    .build());
+            System.out.println("Public-read policy applied to " + bucketName + "/products/*");
+        } catch (S3Exception e) {
+            System.err.println("Warning: could not apply bucket policy: " + e.getMessage());
         }
     }
 }

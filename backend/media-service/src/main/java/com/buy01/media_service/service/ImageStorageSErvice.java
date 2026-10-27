@@ -38,6 +38,9 @@ public class ImageStorageSErvice {
                     .bucket(bucket)
                     .key(objectKey)
                     .contentType(file.getContentType())
+                    // immutable + 1 year => They never get reused for a different image. So caches can hold the response
+                    // forever without ever revalidating
+                    .cacheControl("public, max-age=31536000, immutable")// to serve image with proper caching headers
                     .build();
 
             // push data payload to RustFS cluster storage

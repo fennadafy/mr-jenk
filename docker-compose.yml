@@ -53,6 +53,22 @@ services:
     restart: unless-stopped
     ports:
       - 8761:8761
+    # ---------------------------------------API GATEWAY
+  api-gateway:
+    build:
+      context: ./backend/api-gateway
+      dockerfile: Dockerfile
+    container_name: buy01-api-gateway
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka
+    depends_on:
+      - discovery-service
+      - user-service
+      - product-service
+      - media-service
   # ---------------------------------------user SERVICE
   user-service:
 
