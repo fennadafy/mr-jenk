@@ -11,10 +11,12 @@ public class RouteConfig {
     @Bean
     public RouteLocator routes(RouteLocatorBuilder builder) {
         return builder.routes()
-            .route("test-route", r -> r
-                .path("/test/**")
-                .filters(f -> f.stripPrefix(1))
-                .uri("http://localhost:8090"))
+            .route("user-service", r -> r
+                .path("/api/auth/**", "/api/users/**", "/api/admin/**")
+                // .filters(f -> f.stripPrefix(1))
+                .uri("lb://user-service"))
             .build();
     }
 }
+
+// /api/auth/login
