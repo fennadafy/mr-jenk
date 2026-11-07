@@ -7,7 +7,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 
 @Configuration
 public class JwtAuthConfig {
-    // converts the token's claims into Spring Security authorities.
+    // converts the token's claims into Spring Security authorities
     @Bean
     public JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();

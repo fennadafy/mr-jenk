@@ -5,12 +5,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.PrimitiveIterator;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.buy01.product_service.dto.requestDTO.NewPrDTO;
+import com.buy01.product_service.dto.responseDTO.MediaResponse;
 import com.buy01.product_service.dto.responseDTO.OwnerData;
 import com.buy01.product_service.dto.responseDTO.PrFeedResponse;
 import com.buy01.product_service.dto.responseDTO.PrResponse;
@@ -21,6 +24,7 @@ import com.buy01.product_service.model.Product;
 
 import lombok.RequiredArgsConstructor;
 
+import org.apache.tomcat.util.http.parser.Authorization;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -34,9 +38,12 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
     private final UserServiceClient userServiceClient;
+    private final MediaServiceClient mediaServiceClient;
 
-    public PrResponse createProduct(NewPrDTO newPrDTO, String ownerId) {
+    public PrResponse createProduct(NewPrDTO newPrDTO, String ownerId, List<MultipartFile> files, String auth) {
+        System.out.println("================== START CREATIGNG PRODUCT");
         OwnerData ownerData = userServiceClient.getUserInfo(ownerId);
+        System.out.println("=================[1] USER DATA");
         // System.out.println("------------OWNER DATA => " + ownerData.getRole());
         // if (!ownerData.getRole().equals("SELLER")) {
         // throw new AppException("ONly sellers can create products. Please register as
@@ -48,7 +55,22 @@ public class ProductService {
         pr.setCreatedAt(Instant.now());
 
         Product product = productRepository.save(pr);
-        return productMapper.toDTO(product, ownerData);
+        // System.out.println("=================[2] PRODUCT SSAVED WITH ID => " +
+        // product.getId());
+
+        try {
+            List<MediaResponse> mediaREsponse = List.of();
+            if (files != null && !files.isEmpty()) {
+                // System.out.println("=================[3] START UPLOAD DATA");
+                mediaREsponse = mediaServiceClient.uploadImages(files, product.getId(), auth);
+                // System.out.println("=================[4] MEDIA UPLOADED");
+            }
+            return productMapper.toDTO(product, ownerData, mediaREsponse);
+        } catch (RuntimeException ex) {
+            // System.out.println("========== WE HAVE AN EXECEPTION");
+            productRepository.deleteById(product.getId());
+            throw ex;
+        }
     }
 
     public PrResponse getProduct(String prID) {
@@ -59,7 +81,10 @@ public class ProductService {
 
         OwnerData seller = userServiceClient.getUserInfo(pr.get().getUserId());
         // System.out.println("SELLER PF THIS PRODUCT IS => " + seller);
-        return productMapper.toDTO(pr.get(), seller);
+        // List<MediaResponse> media = List.of();
+        List<MediaResponse> media = mediaServiceClient.getImages(prID);
+
+        return productMapper.toDTO(pr.get(), seller, media);
     }
 
     private Map<String, OwnerData> getSellersBuID(Page<Product> producrsFeed) {
@@ -90,17 +115,23 @@ public class ProductService {
 
         Map<String, OwnerData> sellersByID = getSellersBuID(producrsFeed);
 
+        List<String> productIds = producrsFeed.stream().map(Product::getId).toList();
+
+        Map<String, List<MediaResponse>> imagesByPrIds = mediaServiceClient.getImagesByIds(productIds);
+
         List<PrResponse> responseProducts = producrsFeed.getContent().stream()
                 .map(product -> {
                     OwnerData seller = sellersByID.get(product.getUserId());
-                    return productMapper.toDTO(product, seller);
+                    List<MediaResponse> media = imagesByPrIds.get(product.getId());
+                    return productMapper.toDTO(product, seller, media);
                 })
                 .toList();
 
         return new PrFeedResponse<>(responseProducts, page, size, producrsFeed.hasNext());
     }
 
-    public PrResponse updateProduct(String prID, String authID, UpdatePrDTO updatePr) {
+    public PrResponse updateProduct(String prID, String authID, UpdatePrDTO updatePr, List<MultipartFile> files,
+            List<String> fileIds, String auth) {
         OwnerData authUser = userServiceClient.getUserInfo(authID);
         Optional<Product> pr = productRepository.findById(prID);
 
@@ -124,7 +155,19 @@ public class ProductService {
         }
 
         Product product = productRepository.save(pr.get());
-        return productMapper.toDTO(product, authUser);
+
+        if (fileIds != null && !fileIds.isEmpty()) {
+            mediaServiceClient.deleteImages(prID, fileIds, auth);
+        }
+
+        if (files != null && !files.isEmpty()) {
+            mediaServiceClient.uploadImages(files, prID, auth);
+        }
+
+        List<MediaResponse> media = mediaServiceClient.getImagesByIds(List.of(prID))
+                .get(prID);
+
+        return productMapper.toDTO(product, authUser, media);
     }
 
     public void deleteProduct(String prID, String authID) {

@@ -18,7 +18,7 @@ keytool -genkeypair \
   -storetype PKCS12 \
   -keystore "$PRODUCT_KEYSTORE_PATH" \
   -validity 365 \
-  -dname "CN=localhost" \
-  -ext "SAN=dns:localhost,ip:127.0.0.1" \
+  -dname "CN=product-service" \
+  -ext "SAN=dns:product-service,dns:localhost,ip:127.0.0.1" \
   -storepass "$PRODUCT_KEYSTORE_PASSWORD" \
   -keypass "$PRODUCT_KEYSTORE_PASSWORD"

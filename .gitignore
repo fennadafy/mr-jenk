@@ -10,6 +10,7 @@ certs/*
 
 # SSL certificates and private keys
 certs/
+certs
 *.p12
 *.key
 *.crt

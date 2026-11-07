@@ -1,0 +1,51 @@
+<h2>Products</h2>
+
+@if (profile(); as p) {
+<p>Logged in as: {{ p.name }} ({{ p.role }})</p>
+} @else if (profileError()) {
+<p style="color:red">{{ profileError() }}</p>
+}
+
+<button (click)="auth.logout()">Logout</button>
+
+<hr>
+
+@if (productsError()) {
+<p style="color:red">{{ productsError() }}</p>
+}
+
+@if (productsLoading()) {
+<p>Loading products…</p>
+}
+
+@if (feed(); as f) {
+@if (f.products.length === 0) {
+<p>No products yet.</p>
+} @else {
+<ul>
+    @for (p of f.products; track p.id) {
+    <li>
+        <a [routerLink]="['/products', p.id]">{{ p.name }}</a>
+        — {{ p.price ?? '—' }} — qty {{ p.quantity }}
+
+        @if (p.media.length) {
+        <div class="thumbs">
+            @for (m of p.media; track m.id) {
+            <img [src]="imageUrl(m.imagePath)" width="60" alt="" />
+            }
+        </div>
+        }
+        @if (isOwner(p)) {
+        <span style="color:green"> (your product)</span>
+        }
+    </li>
+    }
+</ul>
+
+<div>
+    <button (click)="prevPage()" [disabled]="f.page === 0">Prev</button>
+    <span>Page {{ f.page + 1 }}</span>
+    <button (click)="nextPage()" [disabled]="!f.hasNext">Next</button>
+</div>
+}
+}

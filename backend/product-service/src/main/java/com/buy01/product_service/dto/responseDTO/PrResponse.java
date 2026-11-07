@@ -11,7 +11,7 @@ public record PrResponse(
         Integer quantity,
         String ownerName,
         String ownerEmail,
-        String ownerAvatar
-// List<String> media
-) {
+        String ownerAvatar,
+        String ownerId,
+        List<MediaResponse> media) {
 }

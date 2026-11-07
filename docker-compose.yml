@@ -12,6 +12,12 @@ services:
       PRODUCT_DB_USER: ${PRODUCT_DB_USER}
       PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
 
+      MEDIA_DB_USER: ${MEDIA_DB_USER}
+      MEDIA_DB_PASSWORD: ${MEDIA_DB_PASSWORD}
+
+      USER_DB_USER: ${USER_DB_USER}
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD}
+
     volumes:
       - mongo-data:/data/db
       - ./mongo-init:/docker-entrypoint-initdb.d:ro
@@ -33,12 +39,142 @@ services:
       RUSTFS_CONSOLE_ENABLE: "true"
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+
     # command: server /data --console-address ":9001"
     volumes:
       # here you tell docker to connect the volume rustfs-data to /data dir inside this container
       - rustfs-data:/data
-# here you tell docker that u need storage volumes by declaring them
-# SO DATA is stored in the docker volume not inside the rustfs container, so that even if the container is deleted, the data will still be there in the volume and can be used by another container.
+  # ---------------------------------------DISCOVERU SERVICE
+  discovery-service:
+    build:
+      context: ./backend/discovery-service
+      dockerfile: Dockerfile
+    container_name: buy01-discovery-service
+    restart: unless-stopped
+    ports:
+      - 8761:8761
+    # ---------------------------------------API GATEWAY
+  api-gateway:
+    build:
+      context: ./backend/api-gateway
+      dockerfile: Dockerfile
+    container_name: buy01-api-gateway
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka
+    depends_on:
+      - discovery-service
+      # - user-service
+      # - product-service
+      # - media-service
+
+  # ---------------------------------------USER SERVICE
+  user-service:
+    build:
+      context: ./backend/user-service
+      dockerfile: Dockerfile
+
+    container_name: buy01-user-service
+    restart: unless-stopped
+
+    ports:
+      - "8080:8080"
+
+    environment:
+      USER_SERVICE_PORT: 8080
+      USER_DB: ${USER_DB}
+      USER_DB_USER: ${USER_DB_USER}
+      USER_DB_PASSWORD: ${USER_DB_PASSWORD}
+      MONGODB_HOST: mongodb
+      EUREKA_URL: http://discovery-service:8761/eureka
+      JWT_SECRET: ${JWT_SECRET}
+      USER_SERVICE_KEYSTORE_PATH: file:/run/secrets/user-service.p12
+      USER_KEYSTORE_PASSWORD: ${USER_KEYSTORE_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # ---
+      EUREKA_HOSTNAME: user-service
+
+
+    volumes:
+      - ./certs/user-service.p12:/run/secrets/user-service.p12:ro
+
+    depends_on:
+      - mongodb
+      - discovery-service
+
+  # ---------------------------------------PRODUCT SERVICE
+#   product-service:
+#     build:
+#       context: ./backend/product-service
+#       dockerfile: Dockerfile
+#     container_name: buy01-product-service
+#     restart: unless-stopped
+#     ports:
+#       - "6060:6060"
+#     environment:
+#       PRODUCT_SERVICE_PORT: 6060
+#       PRODUCT_DB_USER: ${PRODUCT_DB_USER}
+#       PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
+#       MONGODB_HOST: mongodb
+#       EUREKA_URL: http://discovery-service:8761/eureka
+#       PRODUCT_KEYSTORE_PATH: /run/secrets/product-service.p12
+#       PRODUCT_KEYSTORE_PASSWORD: ${PRODUCT_KEYSTORE_PASSWORD}
+#       JWT_SECRET: ${JWT_SECRET}
+#       PRODUCT_TRUSTSTORE_PASSWORD: ${PRODUCT_TRUSTSTORE_PASSWORD}
+#       JAVA_TOOL_OPTIONS: >-
+#         -Djavax.net.ssl.trustStore=/run/secrets/product-truststore.jks -Djavax.net.ssl.trustStorePassword=${PRODUCT_TRUSTSTORE_PASSWORD} -Djavax.net.ssl.trustStoreType=JKS
+#     volumes:
+#       - ./certs/product-service.p12:/run/secrets/product-service.p12:ro
+#       - ./certs/product-truststore.jks:/run/secrets/product-truststore.jks:ro
+#     depends_on:
+#       - mongodb
+#       - discovery-service
+#       # - user-service
+
+#   # ---------------------------------------Media SERVICE
+#   media-service:
+#     build:
+#       context: ./backend/media-service
+#       dockerfile: Dockerfile
+#     container_name: buy01-media-service
+#     restart: unless-stopped
+#     ports:
+#       - "6061:6061"
+#     environment:
+#       MEDIA_SERVICE_PORT: 6061
+#       MEDIA_DB_USER: ${MEDIA_DB_USER}
+#       MEDIA_DB_PASSWORD: ${MEDIA_DB_PASSWORD}
+#       MONGODB_HOST: mongodb
+#       EUREKA_URL: http://discovery-service:8761/eureka
+#       RUSTFS_ENDPOINT: http://rustfs:9000
+#       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+#       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+#       RUSTFS_BUCKET: ${RUSTFS_BUCKET:-images}
+#       RUSTFS_REGION: ${RUSTFS_REGION:-us-east-1}
+#       BUY01_ROOT: /
+#       # PRODUCT_KEYSTORE_PATH: /run/secrets/product-service.p12
+#       # PRODUCT_KEYSTORE_PASSWORD: ${PRODUCT_KEYSTORE_PASSWORD}
+#       MEDIA_KEYSTORE_PATH: /run/secrets/media-service.p12
+#       MEDIA_KEYSTORE_PASSWORD: ${MEDIA_KEYSTORE_PASSWORD}
+#       JWT_SECRET: ${JWT_SECRET}
+#       JAVA_TOOL_OPTIONS: >-
+#         -Djavax.net.ssl.trustStore=/run/secrets/media-truststore.jks -Djavax.net.ssl.trustStorePassword=${MEDIA_TRUSTSTORE_PASSWORD} -Djavax.net.ssl.trustStoreType=JKS
+
+#     volumes:
+#       - ./certs/media-service.p12:/run/secrets/media-service.p12:ro
+#       - ./certs/media-truststore.jks:/run/secrets/media-truststore.jks:ro
+
+#     depends_on:
+#       - mongodb
+#       - rustfs
+#       - discovery-service
+#       - product-service
+
+# # here you tell docker that u need storage volumes by declaring them
+# # SO DATA is stored in the docker volume not inside the rustfs container, so that even if the container is deleted, the data will still be there in the volume and can be used by another container.
 volumes:
   mongo-data:
   rustfs-data:

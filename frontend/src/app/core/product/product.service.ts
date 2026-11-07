@@ -1,0 +1,28 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+import { environment } from '../../../environment/environment';
+import { ApiResponse, FeedResponse, Product } from './product.model';
+
+@Injectable({ providedIn: 'root' })
+export class ProductService {
+    private http = inject(HttpClient);
+    private readonly base = `${environment.apiUrl}/product-service/api/miapp/products`;
+
+    list(page = 0, size = 10): Observable<FeedResponse<Product>> {
+        const params = new HttpParams().set('page', page).set('size', size);
+        return this.http
+            .get<ApiResponse<FeedResponse<Product>>>(this.base, { params })
+            .pipe(map(res => res.data));
+    }
+
+    getById(id: string): Observable<Product> {
+        return this.http
+            .get<ApiResponse<Product>>(`${this.base}/${id}`)
+            .pipe(map(res => res.data));
+    }
+
+    delete(id: string): Observable<ApiResponse<null>> {
+        return this.http.delete<ApiResponse<null>>(`${this.base}/${id}`);
+    }
+}
