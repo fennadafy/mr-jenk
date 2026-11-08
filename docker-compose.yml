@@ -1,3 +1,9 @@
+x-truststore-env: &truststore-env
+  JAVA_TOOL_OPTIONS: >-
+    -Djavax.net.ssl.trustStore=/run/secrets/buy01-truststore.p12
+    -Djavax.net.ssl.trustStorePassword=${TRUSTSTORE_PASSWORD}
+    -Djavax.net.ssl.trustStoreType=PKCS12
+
 services:
   mongodb:
     image: mongo:7
@@ -63,12 +69,23 @@ services:
     ports:
       - "8081:8081"
     environment:
+      <<: *truststore-env
+      GATEWAY_SERVICE_PORT: 8081
       EUREKA_URL: http://discovery-service:8761/eureka
+      EUREKA_HOSTNAME: api-gateway
+      JWT_SECRET: ${JWT_SECRET}
+      GATEWAY_KEYSTORE_PATH: file:/run/secrets/gateway.p12
+      GATEWAY_KEYSTORE_PASSWORD: ${GATEWAY_KEYSTORE_PASSWORD}
+      GATEWAY_TRUSTED_CA: /run/secrets/ca.crt
+    volumes:
+      - ./certs/gateway.p12:/run/secrets/gateway.p12:ro
+      - ./certs/ca.crt:/run/secrets/ca.crt:ro
+      - ./certs/buy01-truststore.p12:/run/secrets/buy01-truststore.p12:ro
     depends_on:
       - discovery-service
-      # - user-service
-      # - product-service
-      # - media-service
+      - user-service
+      - product-service
+      - media-service
 
   # ---------------------------------------USER SERVICE
   user-service:
@@ -83,6 +100,7 @@ services:
       - "8080:8080"
 
     environment:
+      <<: *truststore-env
       USER_SERVICE_PORT: 8080
       USER_DB: ${USER_DB}
       USER_DB_USER: ${USER_DB_USER}
@@ -94,84 +112,87 @@ services:
       USER_KEYSTORE_PASSWORD: ${USER_KEYSTORE_PASSWORD}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-      # ---
       EUREKA_HOSTNAME: user-service
 
 
     volumes:
       - ./certs/user-service.p12:/run/secrets/user-service.p12:ro
-
+      - ./certs/ca.crt:/run/secrets/ca.crt:ro
+      - ./certs/buy01-truststore.p12:/run/secrets/buy01-truststore.p12:ro
     depends_on:
       - mongodb
       - discovery-service
 
   # ---------------------------------------PRODUCT SERVICE
-#   product-service:
-#     build:
-#       context: ./backend/product-service
-#       dockerfile: Dockerfile
-#     container_name: buy01-product-service
-#     restart: unless-stopped
-#     ports:
-#       - "6060:6060"
-#     environment:
-#       PRODUCT_SERVICE_PORT: 6060
-#       PRODUCT_DB_USER: ${PRODUCT_DB_USER}
-#       PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
-#       MONGODB_HOST: mongodb
-#       EUREKA_URL: http://discovery-service:8761/eureka
-#       PRODUCT_KEYSTORE_PATH: /run/secrets/product-service.p12
-#       PRODUCT_KEYSTORE_PASSWORD: ${PRODUCT_KEYSTORE_PASSWORD}
-#       JWT_SECRET: ${JWT_SECRET}
-#       PRODUCT_TRUSTSTORE_PASSWORD: ${PRODUCT_TRUSTSTORE_PASSWORD}
-#       JAVA_TOOL_OPTIONS: >-
-#         -Djavax.net.ssl.trustStore=/run/secrets/product-truststore.jks -Djavax.net.ssl.trustStorePassword=${PRODUCT_TRUSTSTORE_PASSWORD} -Djavax.net.ssl.trustStoreType=JKS
-#     volumes:
-#       - ./certs/product-service.p12:/run/secrets/product-service.p12:ro
-#       - ./certs/product-truststore.jks:/run/secrets/product-truststore.jks:ro
-#     depends_on:
-#       - mongodb
-#       - discovery-service
-#       # - user-service
+  product-service:
+    build:
+      context: ./backend/product-service
+      dockerfile: Dockerfile
+    container_name: buy01-product-service
+    restart: unless-stopped
+    ports:
+      - "6060:6060"
+    environment:
+      <<: *truststore-env
+      PRODUCT_SERVICE_PORT: 6060
+      PRODUCT_DB_USER: ${PRODUCT_DB_USER}
+      PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
+      MONGODB_HOST: mongodb
+      EUREKA_URL: http://discovery-service:8761/eureka
+      PRODUCT_KEYSTORE_PATH: /run/secrets/product-service.p12
+      PRODUCT_KEYSTORE_PASSWORD: ${PRODUCT_KEYSTORE_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      # PRODUCT_TRUSTSTORE_PASSWORD: ${PRODUCT_TRUSTSTORE_PASSWORD}
+      # JAVA_TOOL_OPTIONS: >-
+      #   -Djavax.net.ssl.trustStore=/run/secrets/product-truststore.jks -Djavax.net.ssl.trustStorePassword=${PRODUCT_TRUSTSTORE_PASSWORD} -Djavax.net.ssl.trustStoreType=JKS
+    volumes:
+      - ./certs/product-service.p12:/run/secrets/product-service.p12:ro
+      - ./certs/ca.crt:/run/secrets/ca.crt:ro
+      - ./certs/buy01-truststore.p12:/run/secrets/buy01-truststore.p12:ro
+    depends_on:
+      - mongodb
+      - discovery-service
+      - user-service
 
 #   # ---------------------------------------Media SERVICE
-#   media-service:
-#     build:
-#       context: ./backend/media-service
-#       dockerfile: Dockerfile
-#     container_name: buy01-media-service
-#     restart: unless-stopped
-#     ports:
-#       - "6061:6061"
-#     environment:
-#       MEDIA_SERVICE_PORT: 6061
-#       MEDIA_DB_USER: ${MEDIA_DB_USER}
-#       MEDIA_DB_PASSWORD: ${MEDIA_DB_PASSWORD}
-#       MONGODB_HOST: mongodb
-#       EUREKA_URL: http://discovery-service:8761/eureka
-#       RUSTFS_ENDPOINT: http://rustfs:9000
-#       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
-#       RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
-#       RUSTFS_BUCKET: ${RUSTFS_BUCKET:-images}
-#       RUSTFS_REGION: ${RUSTFS_REGION:-us-east-1}
-#       BUY01_ROOT: /
-#       # PRODUCT_KEYSTORE_PATH: /run/secrets/product-service.p12
-#       # PRODUCT_KEYSTORE_PASSWORD: ${PRODUCT_KEYSTORE_PASSWORD}
-#       MEDIA_KEYSTORE_PATH: /run/secrets/media-service.p12
-#       MEDIA_KEYSTORE_PASSWORD: ${MEDIA_KEYSTORE_PASSWORD}
-#       JWT_SECRET: ${JWT_SECRET}
-#       JAVA_TOOL_OPTIONS: >-
-#         -Djavax.net.ssl.trustStore=/run/secrets/media-truststore.jks -Djavax.net.ssl.trustStorePassword=${MEDIA_TRUSTSTORE_PASSWORD} -Djavax.net.ssl.trustStoreType=JKS
+  media-service:
+    build:
+      context: ./backend/media-service
+      dockerfile: Dockerfile
+    container_name: buy01-media-service
+    restart: unless-stopped
+    ports:
+      - "6061:6061"
+    environment:
+      MEDIA_SERVICE_PORT: 6061
+      MEDIA_DB_USER: ${MEDIA_DB_USER}
+      MEDIA_DB_PASSWORD: ${MEDIA_DB_PASSWORD}
+      MONGODB_HOST: mongodb
+      EUREKA_URL: http://discovery-service:8761/eureka
+      RUSTFS_ENDPOINT: http://rustfs:9000
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY}
+      RUSTFS_BUCKET: ${RUSTFS_BUCKET:-images}
+      RUSTFS_REGION: ${RUSTFS_REGION:-us-east-1}
+      BUY01_ROOT: /
+      # PRODUCT_KEYSTORE_PATH: /run/secrets/product-service.p12
+      # PRODUCT_KEYSTORE_PASSWORD: ${PRODUCT_KEYSTORE_PASSWORD}
+      MEDIA_KEYSTORE_PATH: /run/secrets/media-service.p12
+      MEDIA_KEYSTORE_PASSWORD: ${MEDIA_KEYSTORE_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      # JAVA_TOOL_OPTIONS: >-
+      #   -Djavax.net.ssl.trustStore=/run/secrets/media-truststore.jks -Djavax.net.ssl.trustStorePassword=${MEDIA_TRUSTSTORE_PASSWORD} -Djavax.net.ssl.trustStoreType=JKS
 
-#     volumes:
-#       - ./certs/media-service.p12:/run/secrets/media-service.p12:ro
-#       - ./certs/media-truststore.jks:/run/secrets/media-truststore.jks:ro
+    volumes:
+      - ./certs/media-service.p12:/run/secrets/media-service.p12:ro
+      - ./certs/ca.crt:/run/secrets/ca.crt:ro
+      - ./certs/buy01-truststore.p12:/run/secrets/buy01-truststore.p12:ro
 
-#     depends_on:
-#       - mongodb
-#       - rustfs
-#       - discovery-service
-#       - product-service
+    depends_on:
+      - mongodb
+      - rustfs
+      - discovery-service
+      - product-service
 
 # # here you tell docker that u need storage volumes by declaring them
 # # SO DATA is stored in the docker volume not inside the rustfs container, so that even if the container is deleted, the data will still be there in the volume and can be used by another container.
