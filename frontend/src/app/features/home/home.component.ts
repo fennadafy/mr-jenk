@@ -6,17 +6,16 @@ import { UserService } from '../../core/user/user.service';
 import { ProductService } from '../../core/product/product.service';
 import { FeedResponse, Product } from '../../core/product/product.model';
 import { environment } from '../../../environment/environment';
-import { ProducrFormComponent } from '../seller/product-form/product-form.component';
-import { NavbarComponent } from '../../shared/components/navbar/navbar.component';
-import { FooterComponent } from '../../shared/components/footer/footer.component';
+// import { ProducrFormComponent } from '../seller/product-form/product-form.component';
+// import { NavbarComponent } from '../../shared/components/navbar/navbar.component';
+// import { FooterComponent } from '../../shared/components/footer/footer.component';
+import { Router } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
-import { timer } from 'rxjs';
-import { map } from 'rxjs/operators';
 
 @Component({
   standalone: true,
   selector: 'app-home',
-  imports: [RouterLink, ProducrFormComponent, NavbarComponent, FooterComponent, AsyncPipe],
+  imports: [],
   templateUrl: 'home.component.html',
   styleUrl: './home.component.scss'
 })
@@ -25,14 +24,15 @@ export class HomeComponent implements OnInit {
   auth = inject(AuthService);
   private userService = inject(UserService);
   private productService = inject(ProductService);
-
+  private router = inject(Router);
   feed = signal<FeedResponse<Product> | null>(null);
   productsError = signal<string | null>(null);
   productsLoading = signal(false);
 
   private page = 0;
   private readonly size = 100;
-  openPrForm = signal(false);
+  // openPrForm = signal(false);
+  // openPrForm = this.productService.openPrForm;
 
   // selectedCountry = 'MA';
 
@@ -40,6 +40,11 @@ export class HomeComponent implements OnInit {
   //   const select = event.target as HTMLSelectElement;
   //   this.selectedCountry = select.value;
   // }
+
+  newProduct() {
+    // this.productService.openPrForm.set(true);
+    this.router.navigate(['/home/new-product']);
+  }
 
   formatPrice(price: number | null): string {
     if (price === null) return '—';
@@ -76,9 +81,9 @@ export class HomeComponent implements OnInit {
     }));
   }
 
-  NewPRFOrm() {
-    this.openPrForm.set(true);
-  }
+  // NewPRFOrm() {
+  //   this.productService.openPrForm.set(true);
+  // }
 
   ngOnInit(): void {
     // this.loadProfile();

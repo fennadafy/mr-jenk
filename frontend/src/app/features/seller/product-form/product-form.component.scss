@@ -4,6 +4,23 @@
     display: block;
 }
 
+// :host {
+//     display: flex;
+//     flex-direction: column;
+//     min-height: 100vh;
+// }
+
+/* centers the page and caps it at 1240px */
+.products-container {
+    // flex: 1;
+    // max-width: 1240px;
+    // margin: 0 auto;
+    // margin: 11% auto;
+    // padding: 8% 5% 0% 5%;
+    margin: 11% auto;
+    // padding: 0% 5%;
+}
+
 .new-product {
     width: 100%;
     min-height: 100%;

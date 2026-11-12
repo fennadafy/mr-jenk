@@ -1,9 +1,9 @@
-<app-navbar></app-navbar>
+<!-- <app-navbar></app-navbar> -->
 
-<main class="products-container">
-    @if (openPrForm()) {
+<!-- <main class="products-container"> -->
+    <!-- @if (openPrForm()) {
     <app-new-product (productCreated)="onPrCreated($event)"></app-new-product>
-    } @else{
+    } @else{ -->
     <div class="">
         <header class="products-top">
             <h1>A <em>considered</em> way to live</h1>
@@ -20,7 +20,8 @@
                     }
                 </div>
 
-                <a class="create-btn" (click)="NewPRFOrm()">
+                <!-- <a class="create-btn" (click)="NewPRFOrm()"> -->
+                <a class="create-btn" (click)="newProduct()">
                     <span aria-hidden="true">+</span> Add a new arrival
                 </a>
             </div>
@@ -40,7 +41,9 @@
                 <span class="empty-icon" aria-hidden="true">✧</span>
                 <h3>No pieces yet</h3>
                 <p>Add your first piece to start the collection.</p>
-                <a class="create-btn" (click)="NewPRFOrm()">Add your first arrival</a>
+                <!-- <a class="create-btn" (click)="NewPRFOrm()">Add your first arrival</a> -->
+                <a class="create-btn" (click)="newProduct()">Add your first arrival</a>
+
             </div>
 
             } @else {
@@ -51,14 +54,12 @@
                 <li class="card">
                     <div class="media">
                         <a class="media-main" [attr.aria-label]="'View ' + p.name">
-
                             @if (p.media?.length) {
                             <img [src]="imageUrl(p.media[getSelectedImageIndex(p.id)].imagePath)" [alt]="p.name"
                                 loading="lazy" />
                             } @else {
                             <div class="no-image"></div>
                             }
-
                             <span class="rect badge" [class.owner]="isOwner(p)">
                                 <i class="dot" aria-hidden="true"></i>
                                 @if (isOwner(p)) {Yours}
@@ -114,6 +115,6 @@
             }}
         </section>
     </div>
-    }
-</main>
-<app-footer></app-footer>
+    <!-- } -->
+<!-- </main> -->
+<!-- <app-footer></app-footer> -->

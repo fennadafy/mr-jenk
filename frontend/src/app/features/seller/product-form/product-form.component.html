@@ -1,100 +1,106 @@
-<section class="new-product">
-    <form [formGroup]="newPrForm" (ngSubmit)="onCreate()" novalidate class="new-pr-form">
+<!-- <main class="products-container"> -->
 
-        <!-- LEFT -->
-        <aside class="media-side">
-            <div class="media-side-head">
-                <p class="st-text">Preview</p>
-                <h3>Product images</h3>
-                <p class="nd-text">The first image is used as the cover.</p>
-            </div>
+    <section class="new-product">
+        <form [formGroup]="newPrForm" (ngSubmit)="onCreate()" novalidate class="new-pr-form">
 
-            <div class="preview-main" [class.is-empty]="images.length === 0">
+            <!-- LEFT -->
+            <aside class="media-side">
+                <div class="media-side-head">
+                    <p class="st-text">Preview</p>
+                    <h3>Product images</h3>
+                    <p class="nd-text">The first image is used as the cover.</p>
+                </div>
+
+                <div class="preview-main" [class.is-empty]="images.length === 0">
+                    @if (images.length > 0) {
+                    <img [src]="images[activeIndex]" alt="Product preview">
+                    @if (activeIndex === 0) {
+                    <span class="cover-tag">Cover</span>
+                    }
+                    <button type="button" class="remove-btn" (click)="removeImage(activeIndex)"
+                        aria-label="Remove image">
+                        ✕
+                    </button>
+                    } @else {
+                    <label class="preview-empty">
+                        <input type="file" accept="image/*" multiple (change)="onFIleSelected($event)" hidden>
+                        <span class="plus">＋</span>
+                        <p class="empty-title">No images yet</p>
+                        <p class="empty-nd-text">Click to upload PNG or JPG</p>
+                    </label>
+                    }
+                </div>
+
                 @if (images.length > 0) {
-                <img [src]="images[activeIndex]" alt="Product preview">
-                @if (activeIndex === 0) {
-                <span class="cover-tag">Cover</span>
+                <div class="images">
+                    @for (src of images; track $index) {
+                    <button type="button" class="image" [class.active]="activeIndex === $index"
+                        (click)="activeIndex = $index">
+                        <img [src]="src" alt="">
+                    </button>
+                    }
+                    <label class="image image-add">
+                        <input type="file" accept="image/*" multiple (change)="onFIleSelected($event)" hidden>＋
+                    </label>
+                </div>
                 }
-                <button type="button" class="remove-btn" (click)="removeImage(activeIndex)" aria-label="Remove image">
-                    ✕
-                </button>
-                } @else {
-                <label class="preview-empty">
-                    <input type="file" accept="image/*" multiple (change)="onFIleSelected($event)" hidden>
-                    <span class="plus">＋</span>
-                    <p class="empty-title">No images yet</p>
-                    <p class="empty-nd-text">Click to upload PNG or JPG</p>
-                </label>
-                }
-            </div>
+            </aside>
 
-            @if (images.length > 0) {
-            <div class="images">
-                @for (src of images; track $index) {
-                <button type="button" class="image" [class.active]="activeIndex === $index"
-                    (click)="activeIndex = $index">
-                    <img [src]="src" alt="">
-                </button>
-                }
-                <label class="image image-add">
-                    <input type="file" accept="image/*" multiple (change)="onFIleSelected($event)" hidden>＋
-                </label>
-            </div>
-            }
-        </aside>
+            <!-- right-->
+            <div class="detail-pr-form">
+                <header class="form-head">
+                    <p class="st-text">Add to catalog</p>
+                    <h2>New Product</h2>
+                    <p class="td-text">Fill in the details — you can edit them later.</p>
+                </header>
 
-        <!-- right-->
-        <div class="detail-pr-form">
-            <header class="form-head">
-                <p class="st-text">Add to catalog</p>
-                <h2>New Product</h2>
-                <p class="td-text">Fill in the details — you can edit them later.</p>
-            </header>
-
-            <div class="field">
-                <label for="name">Product name <span class="req">*</span></label>
-                <input id="name" type="text" formControlName="name" placeholder="e.g. Gold Bracelet" autocomplete="off">
-                @if (newPrForm.get('name')?.touched && newPrForm.get('name')?.invalid) {
-                <small class="err">Product name is required</small>
-                }
-            </div>
-
-            <div class="field">
-                <label for="description">Description <span class="req">*</span></label>
-                <textarea id="description" formControlName="description" rows="6"
-                    placeholder="Tell buyers what makes this product special…"></textarea>
-                @if (newPrForm.get('description')?.touched && newPrForm.get('description')?.invalid) {
-                <small class="err">Product description is required</small>
-                }
-            </div>
-
-            <div class="grid-2">
                 <div class="field">
-                    <label for="price">Price <span class="req">*</span></label>
-                    <div class="price-part">
-                        <span class="currency">$</span>
-                        <input id="price" type="number" formControlName="price" min="0" step="0.01" placeholder="0.00">
+                    <label for="name">Product name <span class="req">*</span></label>
+                    <input id="name" type="text" formControlName="name" placeholder="e.g. Gold Bracelet"
+                        autocomplete="off">
+                    @if (newPrForm.get('name')?.touched && newPrForm.get('name')?.invalid) {
+                    <small class="err">Product name is required</small>
+                    }
+                </div>
+
+                <div class="field">
+                    <label for="description">Description <span class="req">*</span></label>
+                    <textarea id="description" formControlName="description" rows="6"
+                        placeholder="Tell buyers what makes this product special…"></textarea>
+                    @if (newPrForm.get('description')?.touched && newPrForm.get('description')?.invalid) {
+                    <small class="err">Product description is required</small>
+                    }
+                </div>
+
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="price">Price <span class="req">*</span></label>
+                        <div class="price-part">
+                            <span class="currency">$</span>
+                            <input id="price" type="number" formControlName="price" min="0" step="0.01"
+                                placeholder="0.00">
+                        </div>
+                        @if (newPrForm.get('price')?.touched && newPrForm.get('price')?.invalid) {
+                        <small class="err">Product price is required</small>
+                        }
                     </div>
-                    @if (newPrForm.get('price')?.touched && newPrForm.get('price')?.invalid) {
-                    <small class="err">Product price is required</small>
-                    }
+
+                    <div class="field">
+                        <label for="quantity">Quantity <span class="req">*</span></label>
+                        <input id="quantity" type="number" formControlName="quantity" min="1" placeholder="1">
+                        @if (newPrForm.get('quantity')?.touched && newPrForm.get('quantity')?.invalid) {
+                        <small class="err">Product quantity is required</small>
+                        }
+                    </div>
                 </div>
 
-                <div class="field">
-                    <label for="quantity">Quantity <span class="req">*</span></label>
-                    <input id="quantity" type="number" formControlName="quantity" min="1" placeholder="1">
-                    @if (newPrForm.get('quantity')?.touched && newPrForm.get('quantity')?.invalid) {
-                    <small class="err">Product quantity is required</small>
-                    }
+                <div class="actions">
+                    <button type="button" class="btn-reset" (click)="resetForm()">Reset</button>
+                    <button type="submit" class="btn-submit" [disabled]="newPrForm.invalid || isSubmitting">
+                        {{ isSubmitting ? 'Creating…' : 'Create product' }}
+                    </button>
                 </div>
             </div>
-
-            <div class="actions">
-                <button type="button" class="btn-reset" (click)="resetForm()">Reset</button>
-                <button type="submit" class="btn-submit" [disabled]="newPrForm.invalid || isSubmitting">
-                    {{ isSubmitting ? 'Creating…' : 'Create product' }}
-                </button>
-            </div>
-        </div>
-    </form>
-</section>
+        </form>
+    </section>
+<!-- </main> -->

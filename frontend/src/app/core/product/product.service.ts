@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environment/environment';
@@ -8,6 +8,9 @@ import { ApiResponse, FeedResponse, Product, NewProduct } from './product.model'
 export class ProductService {
     private http = inject(HttpClient);
     private readonly base = `${environment.apiUrl}/product-service/api/miapp/products`;
+    // openPrForm = signal(false);
+
+
 
     list(page = 0, size = 10): Observable<FeedResponse<Product>> {
         const params = new HttpParams().set('page', page).set('size', size);
