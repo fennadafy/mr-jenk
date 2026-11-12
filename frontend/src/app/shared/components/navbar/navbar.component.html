@@ -1,0 +1,83 @@
+<div class="topbar">
+    <div class="topbar-content">
+
+        <div class="topbar-spacer"></div>
+
+        <div class="topbar-message">
+            <p class="sentence"> {{ currentSentence$ | async }}</p>
+        </div>
+        <div class="topbar-right">
+            <div class="selector-group">
+                <select aria-label="Select country" (change)="onCountryChange($event)">
+                    <option value="MA">🇲🇦 Morocco　•　MAD DH</option>
+                    <option value="US">🇺🇸 United States　•　USD ($)</option>
+                    <option value="FR">🇫🇷 France　•　EUR (€)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<mat-toolbar class="navbar">
+
+    <!-- LEFT -->
+    <div class="navbar-left">
+        <button mat-icon-button (click)="toggleMenu()" aria-label="Open menu">
+            <mat-icon>menu</mat-icon>
+        </button>
+    </div>
+
+    <!-- LOGO -->
+    <a routerLink="/" class="logo">PUREST</a>
+
+    <!-- RIGHT -->
+    <div class="navbar-right">
+        <button mat-icon-button aria-label="Search">
+            <mat-icon>search</mat-icon>
+        </button>
+
+        <button mat-icon-button aria-label="Profile">
+            <mat-icon>person</mat-icon>
+        </button>
+    </div>
+
+</mat-toolbar>
+
+@if (openMenu) {
+<div class="menu" (click)="closeMenu()"></div>
+
+<!-- SIDE MENU -->
+<aside class="side-menu">
+
+    <div class="menu-header">
+        <span>
+            @if (profile(); as p) {
+            <p>{{ p.name }} ({{ p.role }})</p>
+            } @else if (profileError()) {
+            <p style="color:red">{{ profileError() }}</p>
+            }
+        </span>
+        <button mat-icon-button (click)="closeMenu()">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <nav class="menu-links">
+        <a routerLink="/" (click)="closeMenu()">Home</a>
+        <a>Collection</a>
+        <a>New Product</a>
+        <a>Profile</a>
+    </nav>
+
+    <div class="menu-footer">
+        <button (click)="auth.logout(); closeMenu()">
+            <mat-icon>logout</mat-icon>Sign Out <span>
+                @if (profile(); as p) {
+                {{ p.email }}
+                }
+            </span></button>
+    </div>
+
+</aside>
+}

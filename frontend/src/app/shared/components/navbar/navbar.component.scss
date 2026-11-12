@@ -1,0 +1,407 @@
+.navbar {
+    position: fixed;
+    top: 37px;
+    left: 0;
+    width: 100%;
+    z-index: 1100;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 80px;
+    padding: 0 3%;
+    background: #fffbf3;
+    color: #222;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+/* left and right groups inside the navbar */
+.navbar-left,
+.navbar-right {
+    display: flex;
+    align-items: center;
+    z-index: 2;
+}
+
+/* space between the icons on the right */
+.navbar-right {
+    gap: 12px;
+}
+
+/* brand wordmark, centered absolutely over the navbar */
+.logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: Georgia, serif;
+    font-size: 26px;
+    font-weight: bolder;
+    letter-spacing: 5px;
+    text-decoration: none;
+    color: #950c0c;
+}
+
+/* default button color inside the navbar */
+button {
+    color: #950c0c;
+}
+
+/* phones — shrink the navbar and wordmark */
+@media (max-width: 576px) {
+    .navbar {
+        height: 65px;
+        padding: 0 4%;
+    }
+
+    .logo {
+        font-size: 21px;
+        letter-spacing: 3px;
+    }
+
+    .navbar-right {
+        gap: 0;
+    }
+}
+
+/* dims the page behind the side menu */
+.menu {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+    animation: fadeIn 0.3s ease;
+}
+
+/* slide-in side menu panel */
+.side-menu {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 350px;
+    max-width: 85vw;
+    z-index: 1200;
+    background: #fffbf3;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 30px;
+    box-shadow: 5px 0 30px rgba(0, 0, 0, 0.1);
+    animation: slideIn 0.35s ease;
+}
+
+/* top bar of the side menu with title + close button */
+.menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e8ded2;
+
+    span {
+        font-family: Georgia, serif;
+        font-size: 18px;
+        letter-spacing: 4px;
+        color: #950c0c;
+    }
+
+    button {
+        color: #950c0c;
+    }
+}
+
+/* big serif links inside the side menu */
+.menu-links {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+
+    padding-top: 50px;
+
+    a {
+        text-decoration: none;
+        color: #333;
+
+        font-family: Georgia, serif;
+        font-size: 23px;
+
+        transition: 0.3s;
+
+        &:hover {
+            color: #950c0c;
+            padding-left: 10px;
+        }
+    }
+}
+
+/* bottom section of the side menu (e.g. logout) */
+.menu-footer {
+    margin-top: auto;
+    border-top: 1px solid #e8ded2;
+    padding-top: 25px;
+
+    button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        border: none;
+        background: none;
+
+        color: #950c0c;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    span {
+        font-size: 13px;
+        color: #333;
+    }
+}
+
+/* slide the side menu in from the left */
+@keyframes slideIn {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
+}
+
+/* fade the backdrop in */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* phones — narrower side menu and smaller links */
+@media (max-width: 576px) {
+    .side-menu {
+        width: 300px;
+        padding: 25px 22px;
+    }
+
+    .menu-links a {
+        font-size: 21px;
+    }
+}
+
+/* fixed crimson bar at the very top of the page */
+.topbar {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 1100;
+
+    min-height: 42px;
+    background: #950c0c;
+    color: #fff;
+    padding: 0 5%;
+    box-sizing: border-box;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    font-size: 10px;
+    letter-spacing: 1.2px;
+}
+
+/* centered scrolling message inside the topbar */
+.topbar-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* left and right groups inside the topbar */
+.topbar-left,
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* little gold diamond glyph beside the message */
+.brand-symbol {
+    color: #e5c9a6;
+    font-size: 17px;
+}
+
+/* three-column grid used to lay out the topbar */
+.topbar-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    min-height: 42px;
+    width: 100%;
+}
+
+/* empty left column keeps the message centered */
+.topbar-spacer {
+    grid-column: 1;
+}
+
+/* right column of the topbar pins its contents to the end */
+.topbar-right {
+    grid-column: 3;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+/* language/currency selector styling */
+.selector-group {
+    display: inline-flex;
+    align-items: center;
+
+    select {
+        appearance: none;
+        -webkit-appearance: none;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: #fff;
+        font-family: inherit;
+        font-size: 10px;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: transform 0.25s ease;
+
+        &:hover {
+            transform: scale(1.06);
+        }
+
+        option {
+            background: #fff;
+            color: #332b25;
+        }
+    }
+}
+
+/* tablet — slightly tighter topbar padding */
+@media (max-width: 768px) {
+    .topbar {
+        padding: 0 3%;
+    }
+
+    .selector-group select {
+        font-size: 9px;
+    }
+}
+
+/* small phones — stack the topbar contents */
+@media (max-width: 480px) {
+    .topbar {
+        padding: 8px 12px;
+    }
+
+    .topbar-content {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+        row-gap: 7px;
+    }
+
+    .topbar-spacer {
+        display: none;
+    }
+
+    .topbar-right {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: center;
+    }
+
+    .selector-group select {
+        font-size: 10px;
+    }
+}
+
+/* phones — compact topbar with a capped selector width */
+@media (max-width: 600px) {
+    .topbar {
+        padding: 0 15px;
+        min-height: 36px;
+    }
+
+    .topbar-left {
+        font-size: 8px;
+        gap: 6px;
+        letter-spacing: 0.5px;
+    }
+
+    .topbar-right {
+        gap: 7px;
+    }
+
+    .selector-group select {
+        font-size: 9px;
+        max-width: 95px;
+    }
+}
+
+/* clickable tile that cycles through sentences */
+.sentence-container {
+    display: inline-block;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+    background-color: #f9f9f9;
+    transition: background-color 0.2s ease;
+}
+
+/* subtle hover feedback on the sentence tile */
+.sentence-container:hover {
+    background-color: #f0f0f0;
+}
+
+/* animated single sentence inside the tile */
+.sentence {
+    animation: fadeInOut 2s infinite ease-in-out;
+}
+
+/* fade+slide the sentence in and out */
+@keyframes fadeInOut {
+    0% {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    10% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    90% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+}
+
+/* tiny bold label inside the selector group */
+.selector-group span {
+    font-size: 10px;
+    font-weight: bolder;
+    font-size: 5rem;
+}
+
+/* horizontal row of action buttons in a section header */
+.section-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}

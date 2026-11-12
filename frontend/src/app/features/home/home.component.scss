@@ -1,0 +1,681 @@
+:host {
+    display: block;
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--primary);
+
+    --brand: #950c0c;
+    --brand-dark: #720909;
+    --gold: #b69a70;
+    --primary: #332b25;
+    --muted: #8f8378;
+    --background: #f8f4ee;
+    --surface: #f3ede4;
+    --border: #ece4d9;
+    --ok: #3f7a47;
+    --ok-bg: #e6f2e7;
+    --out: #9a3b34;
+    --out-bg: #f9e8e6;
+    --warn: #8a5a12;
+    --warn-bg: #fbf0da;
+    --shadow: 0 2px 6px rgba(51, 43, 37, 0.05), 0 8px 24px rgba(51, 43, 37, 0.06);
+    --shadow-hover: 0 4px 10px rgba(51, 43, 37, 0.06), 0 18px 40px rgba(51, 43, 37, 0.12);
+
+
+}
+
+:host {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* centers the page and caps it at 1240px */
+.products-container {
+    flex: 1;
+    max-width: 1240px;
+    // margin: 0 auto;
+    // margin: 11% auto;
+    // padding: 8% 5% 0% 5%;
+    margin: 11% auto;
+    padding: 0% 5%;
+}
+
+/* big centered title block at top of the page */
+.products-top {
+    text-align: center;
+    padding: 72px 0 48px;
+
+    h1 {
+        margin: 0;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: clamp(34px, 5vw, 52px);
+        font-weight: 400;
+        letter-spacing: -1px;
+
+        em {
+            color: var(--brand);
+        }
+    }
+
+    p {
+        // margin: 14px auto 0;
+        margin: 19px auto 0;
+
+        max-width: 46ch;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.7;
+    }
+}
+
+/* little ornamental line with a diamond-ish center */
+.hero-decoration {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 13px;
+    margin-top: 25px;
+    color: var(--gold);
+    font-size: 17px;
+
+    span {
+        width: 35px;
+        height: 1px;
+        background: var(--gold);
+    }
+}
+
+/* wrapper around the grid + pagination */
+.products-section {
+    padding-bottom: 100px;
+}
+
+/* label + heading + result count row above the grid */
+.section-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: 25px;
+
+    .section-label {
+        font-size: 10px;
+        letter-spacing: 3px;
+        color: var(--brand);
+        font-weight: 600;
+    }
+
+    h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 31px;
+        font-weight: 400;
+        margin: 9px 0 0;
+    }
+
+    .products-count {
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 1px;
+    }
+}
+
+/* title on the left, create button on the right */
+.toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+/* pairs the heading with a count chip */
+.toolbar-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    h2 {
+        margin: 0;
+        font-family: Georgia, serif;
+        font-size: 26px;
+        font-weight: 400;
+    }
+}
+
+/* small pill showing how many products there are */
+.products-total {
+    padding: 3px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+
+/* brand-colored CTA for adding a new product */
+.create-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(149, 12, 12, 0.2);
+    transition: background 0.2s ease, transform 0.2s ease;
+
+    span {
+        font-size: 18px;
+        line-height: 1;
+    }
+
+    &:hover {
+        background: var(--brand-dark);
+        transform: translateY(-1px);
+    }
+}
+
+/* older alias for the create button, still around */
+.create-product-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 11px 18px;
+
+    background: #950c0c;
+    color: #fff;
+
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+
+    transition: all 0.3s ease;
+
+    &:hover {
+        background: #720909;
+        transform: translateY(-2px);
+    }
+
+    span {
+        font-size: 17px;
+    }
+}
+
+/* the product grid — 4 columns, wraps down on smaller screens */
+.products-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+
+/* one product card — white surface, soft shadow, lifts on hover */
+.card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-hover);
+    }
+}
+
+/* square image frame — zooms the photo on hover */
+.media-main {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: var(--surface);
+    border-radius: 14px;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.5s ease;
+    }
+
+    &:hover img {
+        transform: scale(1.05);
+    }
+}
+
+/* fallback when the product has no photo */
+.no-image {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: var(--gold);
+    font-family: Georgia, serif;
+    font-size: 44px;
+}
+
+/* grayscale the photo when the product is sold out */
+// .is-sold-out .media-main img {
+//     filter: grayscale(0.8);
+//     opacity: 0.7;
+// }
+
+/* base pill chip used for badges over the image */
+.rect {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+}
+
+/* top-left stock badge with a colored dot */
+.badge {
+    top: 10px;
+    left: 10px;
+
+    .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    &.owner {
+        color: var(--ok);
+        background: var(--ok-bg);
+    }
+}
+
+/* floating CTA that slides up over the image on hover */
+.hover-action {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    padding: 11px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--primary);
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+}
+
+/* reveal the hover CTA on mouse hover or keyboard focus */
+.media-main:hover .hover-action,
+.media-main:focus-visible .hover-action {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* horizontal row of small preview imagenails */
+.images {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 10px 2px 0;
+}
+
+/* one imagenail — dim until active/hovered */
+.image {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--surface);
+    border: 2px solid transparent;
+    border-radius: 9px;
+    opacity: 0.65;
+    cursor: pointer;
+    transition: opacity 0.2s, border-color 0.2s;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    &:hover {
+        opacity: 1;
+    }
+
+    &.active {
+        opacity: 1;
+        border-color: var(--brand);
+    }
+}
+
+/* "+N" tile shown when there are more images than fit */
+.image-more {
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: none;
+    opacity: 1;
+
+    &:hover {
+        color: #fff;
+        background: var(--primary);
+    }
+}
+
+/* content area under the image — seller, title, price */
+.body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 14px 8px 8px;
+}
+
+/* seller avatar + name row */
+.seller {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* seller's display name, truncated if too long */
+.seller-name {
+    font-size: 12px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* round seller avatar image */
+.avatar {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* initials fallback when the seller has no avatar */
+.avatar-placeholder {
+    display: grid;
+    place-items: center;
+    background: #f1e9df;
+    color: var(--brand);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* serif product title, clamped to two lines */
+.name {
+    margin-top: 10px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 17px;
+    line-height: 1.35;
+    color: var(--primary);
+    text-decoration: none;
+    transition: color 0.2s;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.7em;
+
+    &:hover {
+        color: var(--brand);
+    }
+}
+
+/* price on the left, stock quantity on the right */
+.price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 10px 0 4px;
+}
+
+/* bold brand-colored price */
+.price {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--brand);
+}
+
+/* little pill showing remaining stock with low/none states */
+.quantity {
+    padding: 4px 10px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface);
+    border-radius: 999px;
+    white-space: nowrap;
+
+    strong {
+        color: var(--primary);
+    }
+
+    &.quantity-num {
+        color: var(--warn);
+        background: var(--warn-bg);
+
+        strong {
+            color: var(--warn);
+        }
+    }
+
+    &.none {
+        color: var(--out);
+        background: var(--out-bg);
+    }
+}
+
+/* centered prev/next row under the grid */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin-top: 52px;
+}
+
+/* pill-shaped prev/next buttons */
+.page-btn {
+    padding: 11px 20px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--primary);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: all 0.2s;
+
+    &:hover:not(:disabled) {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: #fff;
+    }
+
+    &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+}
+
+/* "Page 1 of 4" text between the buttons */
+.page-index {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* generic centered state wrapper for loading/empty */
+.state {
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+}
+
+/* spinning ring shown while products load */
+.loader {
+    width: 28px;
+    height: 28px;
+    margin: 0 auto 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--brand);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+/* rotates the loader ring forever */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* dashed card shown when there are no products */
+.empty-state {
+    background: #fff;
+    border: 1px dashed var(--border);
+    border-radius: 20px;
+    text-align: center;
+    padding: 80px 20px;
+
+    .empty-icon {
+        font-size: 42px;
+        color: var(--gold);
+    }
+
+    h3 {
+        margin: 16px 0 8px;
+        font-family: Georgia, serif;
+        font-weight: 400;
+        font-size: 24px;
+        color: var(--primary);
+    }
+
+    p {
+        margin: 0 0 24px;
+        font-size: 14px;
+    }
+}
+
+/* visible focus ring for keyboard users */
+a:focus-visible,
+button:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+}
+
+/* honor the user's reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* touch devices can't hover, so keep the CTA visible */
+@media (hover: none) {
+    .hover-action {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* tablets */
+@media (max-width: 1100px) {
+    .products-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* phones */
+@media (max-width: 760px) {
+    .products-container {
+        // padding: 0 14px 70px;
+        margin: 31% auto;
+    }
+
+    .products-top {
+        padding: 48px 0 32px;
+    }
+
+    .products-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .card {
+        padding: 7px;
+        border-radius: 16px;
+    }
+
+    .media-main {
+        border-radius: 11px;
+    }
+
+    .body {
+        padding: 12px 5px 5px;
+    }
+
+    .name {
+        font-size: 14px;
+    }
+
+    .price {
+        font-size: 16px;
+    }
+
+    .hover-action {
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    .quantity {
+        font-size: 11px;
+        padding: 3px 8px;
+    }
+
+    .image {
+        flex-basis: 30px;
+        width: 30px;
+        height: 30px;
+    }
+}
+
+/* small phones — stack the toolbar vertically */
+@media (max-width: 420px) {
+    .toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

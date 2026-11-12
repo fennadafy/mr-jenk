@@ -1,17 +1,24 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
-import { UserService, UserResponse } from '../../core/user/user.service';
+import { UserService } from '../../core/user/user.service';
 
 import { ProductService } from '../../core/product/product.service';
 import { FeedResponse, Product } from '../../core/product/product.model';
 import { environment } from '../../../environment/environment';
+import { ProducrFormComponent } from '../seller/product-form/product-form.component';
+import { NavbarComponent } from '../../shared/components/navbar/navbar.component';
+import { FooterComponent } from '../../shared/components/footer/footer.component';
+import { AsyncPipe } from '@angular/common';
+import { timer } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 @Component({
   standalone: true,
   selector: 'app-home',
-  imports: [RouterLink],
-  templateUrl: 'home.component.html'
+  imports: [RouterLink, ProducrFormComponent, NavbarComponent, FooterComponent, AsyncPipe],
+  templateUrl: 'home.component.html',
+  styleUrl: './home.component.scss'
 })
 
 export class HomeComponent implements OnInit {
@@ -19,35 +26,72 @@ export class HomeComponent implements OnInit {
   private userService = inject(UserService);
   private productService = inject(ProductService);
 
-  profile = signal<UserResponse | null>(null);
-  profileError = signal<string | null>(null);
-
   feed = signal<FeedResponse<Product> | null>(null);
   productsError = signal<string | null>(null);
   productsLoading = signal(false);
 
   private page = 0;
   private readonly size = 100;
+  openPrForm = signal(false);
+
+  // selectedCountry = 'MA';
+
+  // onCountryChange(event: Event): void {
+  //   const select = event.target as HTMLSelectElement;
+  //   this.selectedCountry = select.value;
+  // }
+
+  formatPrice(price: number | null): string {
+    if (price === null) return '—';
+
+    const currencies: Record<string, string> = {
+      MA: 'MAD',
+      FR: 'EUR',
+      GB: 'GBP',
+      US: 'USD',
+      AE: 'AED',
+      CA: 'CAD'
+    };
+
+    const currency = currencies[this.userService.selectedCountry] || 'MAD';
+
+    return new Intl.NumberFormat('en', {
+      style: 'currency',
+      currency
+    }).format(price);
+  }
+
+
+  // Store the selected image index for each product
+  selectedImages = signal<Record<string, number>>({});
+
+  getSelectedImageIndex(productId: string): number {
+    return this.selectedImages()[productId] ?? 0;
+  }
+
+  selectProductImage(productId: string, index: number): void {
+    this.selectedImages.update(current => ({
+      ...current,
+      [productId]: index
+    }));
+  }
+
+  NewPRFOrm() {
+    this.openPrForm.set(true);
+  }
 
   ngOnInit(): void {
-    this.loadProfile();
+    // this.loadProfile();
     this.loadPRoducts();
   }
 
-  private loadProfile() {
-    const userId = this.auth.user()?.userID;
-    if (!userId) {
-      this.profileError.set('No user id in token');
+  onPrCreated(product: Product): void {
+    const current = this.feed();
+    if (!current) {
       return;
     }
-    this.userService.getById(userId).subscribe({
-      next: user => this.profile.set(user),
-      error: err => this.profileError.set(
-        err.status === 404 ? 'User not found'
-          : err.status === 401 ? 'Session expired — please log in again'
-            : 'Failed to load profile'
-      )
-    });
+    const updatedFEed = { ...current, products: [product, ...current.products] };
+    this.feed.set(updatedFEed);
   }
 
   private loadPRoducts() {
@@ -92,4 +136,13 @@ export class HomeComponent implements OnInit {
   isOwner(p: Product): boolean {
     return p.ownerId === this.auth.user()?.userID;
   }
+
+  isAvailable(p: any): boolean {
+    return (p.quantity ?? 0) > 0;
+  }
+
+  isLowStock(p: any): boolean {
+    return (p.quantity ?? 0) > 0 && p.quantity <= 3;
+  }
+  maxIMages = 4;
 }

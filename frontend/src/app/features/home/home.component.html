@@ -1,51 +1,119 @@
-<h2>Products</h2>
+<app-navbar></app-navbar>
 
-@if (profile(); as p) {
-<p>Logged in as: {{ p.name }} ({{ p.role }})</p>
-} @else if (profileError()) {
-<p style="color:red">{{ profileError() }}</p>
-}
+<main class="products-container">
+    @if (openPrForm()) {
+    <app-new-product (productCreated)="onPrCreated($event)"></app-new-product>
+    } @else{
+    <div class="">
+        <header class="products-top">
+            <h1>A <em>considered</em> way to live</h1>
+            <p>Small-batch pieces and considered objects — a collection shaped by what feels good to hold.</p>
+        </header>
 
-<button (click)="auth.logout()">Logout</button>
+        <section class="products-section">
 
-<hr>
+            <div class="toolbar">
+                <div class="toolbar-title">
+                    <h2>All items</h2>
+                    @if (feed(); as f) {
+                    <span class="products-total">{{ f.products.length }}</span>
+                    }
+                </div>
 
-@if (productsError()) {
-<p style="color:red">{{ productsError() }}</p>
-}
+                <a class="create-btn" (click)="NewPRFOrm()">
+                    <span aria-hidden="true">+</span> Add a new arrival
+                </a>
+            </div>
 
-@if (productsLoading()) {
-<p>Loading products…</p>
-}
-
-@if (feed(); as f) {
-@if (f.products.length === 0) {
-<p>No products yet.</p>
-} @else {
-<ul>
-    @for (p of f.products; track p.id) {
-    <li>
-        <a [routerLink]="['/products', p.id]">{{ p.name }}</a>
-        — {{ p.price ?? '—' }} — qty {{ p.quantity }}
-
-        @if (p.media.length) {
-        <div class="thumbs">
-            @for (m of p.media; track m.id) {
-            <img [src]="imageUrl(m.imagePath)" width="60" alt="" />
+            @if (productsLoading()) {
+            <div class="state" role="status">
+                <div class="loader"></div>
+                <p>Loading pieces…</p>
+            </div>
             }
-        </div>
-        }
-        @if (isOwner(p)) {
-        <span style="color:green"> (your product)</span>
-        }
-    </li>
-    }
-</ul>
 
-<div>
-    <button (click)="prevPage()" [disabled]="f.page === 0">Prev</button>
-    <span>Page {{ f.page + 1 }}</span>
-    <button (click)="nextPage()" [disabled]="!f.hasNext">Next</button>
-</div>
-}
-}
+            @if (feed(); as f) {
+
+            @if (f.products.length === 0) {
+
+            <div class="state empty-state">
+                <span class="empty-icon" aria-hidden="true">✧</span>
+                <h3>No pieces yet</h3>
+                <p>Add your first piece to start the collection.</p>
+                <a class="create-btn" (click)="NewPRFOrm()">Add your first arrival</a>
+            </div>
+
+            } @else {
+
+            <ul class="products-grid">
+
+                @for (p of f.products; track p.id) {
+                <li class="card">
+                    <div class="media">
+                        <a class="media-main" [attr.aria-label]="'View ' + p.name">
+
+                            @if (p.media?.length) {
+                            <img [src]="imageUrl(p.media[getSelectedImageIndex(p.id)].imagePath)" [alt]="p.name"
+                                loading="lazy" />
+                            } @else {
+                            <div class="no-image"></div>
+                            }
+
+                            <span class="rect badge" [class.owner]="isOwner(p)">
+                                <i class="dot" aria-hidden="true"></i>
+                                @if (isOwner(p)) {Yours}
+                            </span>
+                            <span class="hover-action">View details <span aria-hidden="true">↗</span></span>
+                        </a>
+
+                        @if (p.media?.length > 0) {
+                        <div class="images" role="group" aria-label="Product images">
+                            @for (media of p.media.slice(0, maxIMages); track $index) {
+                            <button type="button" class="image" [class.active]="getSelectedImageIndex(p.id) === $index"
+                                (click)="selectProductImage(p.id, $index)"
+                                [attr.aria-label]="'Show image ' + ($index + 1)"
+                                [attr.aria-pressed]="getSelectedImageIndex(p.id) === $index">
+                                <img [src]="imageUrl(media.imagePath)" alt="" loading="lazy" />
+                            </button>
+                            }
+                            @if (p.media.length > maxIMages) {
+                            <a class="image image-more" [attr.aria-label]="'See all ' + p.media.length + ' images'">
+                                +{{ p.media.length - maxIMages }}
+                            </a>
+                            }
+                        </div>
+                        }
+                    </div>
+
+                    <div class="body">
+                        <!-- <div class="seller">
+                        @if (p.ownerAvatar) {
+                        <img class="avatar" [src]="imageUrl(p.ownerAvatar)" [alt]="p.ownerName" loading="lazy" />
+                        } @else {
+                        <span class="avatar avatar-placeholder">{{ p.ownerName.charAt(0).toUpperCase() }}</span>
+                        }
+                        <span class="seller-name">{{ p.ownerName }}</span>
+                    </div> -->
+                        <a class="name">{{ p.name }}</a>
+                        <div class="price-row">
+                            <span class="price">{{ formatPrice(p.price) }}</span>
+                            <span class="quantity" [class.quantity-num]="true">
+                                Qty: <strong>{{ p.quantity }}</strong>
+                            </span>
+                        </div>
+                    </div>
+                </li>
+                }
+            </ul>
+
+            <nav class="pagination" aria-label="Pagination">
+                <button class="page-btn" (click)="prevPage()" [disabled]="f.page === 0">← Previous</button>
+                <span class="page-index" aria-current="page">Page {{ f.page + 1 }}</span>
+                <button class="page-btn" (click)="nextPage()" [disabled]="!f.hasNext">Next →</button>
+            </nav>
+            }}
+        </section>
+    </div>
+    }
+</main>
+<app-footer></app-footer>

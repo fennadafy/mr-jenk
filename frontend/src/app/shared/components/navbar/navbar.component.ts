@@ -1,0 +1,90 @@
+import { Component, HostListener, signal, OnInit, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
+import { UserResponse, UserService } from '../../../core/user/user.service';
+import { AuthService } from '../../../core/auth/auth.service';
+import { timer } from 'rxjs/internal/observable/timer';
+import { map } from 'rxjs/internal/operators/map';
+import { AsyncPipe } from '@angular/common';
+
+
+@Component({
+    selector: 'app-navbar',
+    standalone: true,
+    imports: [
+        RouterLink,
+        MatToolbarModule,
+        MatIconModule,
+        MatButtonModule,
+        MatMenuModule,
+        AsyncPipe
+    ],
+    templateUrl: './navbar.component.html',
+    styleUrl: './navbar.component.scss'
+})
+
+export class NavbarComponent {
+    auth = inject(AuthService);
+    private userService = inject(UserService);
+
+    openMenu = false;
+    profile = signal<UserResponse | null>(null);
+    profileError = signal<string | null>(null);
+
+    sentences: string[] = [
+        'Ꝏ TIMELESS ELEGANCE, EVERY DAY',
+        '✦ DISCOVER THE BEAUTY OF PUREST',
+        '✦ A TOUCH OF ELEGANCE IN EVERY DETAIL',
+        'Ꝏ JEWELRY DESIGNED TO LAST FOREVER',
+        '✦ Rated 4.8/5 by 12,000+ women'
+    ];
+
+    // timer(0, 3000) starts immediately (0 delay) and emits every 3000ms (3 seconds)
+    currentSentence$ = timer(0, 2000).pipe(
+        map(tick => this.sentences[tick % this.sentences.length])
+    )
+
+    onCountryChange(event: Event): void {
+        this.userService.onCountryChange(event);
+    }
+
+
+    ngOnInit(): void {
+        this.loadProfile();
+    }
+
+    toggleMenu(): void {
+        this.openMenu = !this.openMenu;
+        document.body.style.overflow = this.openMenu ? 'hidden' : '';
+    }
+
+    closeMenu(): void {
+        this.openMenu = false;
+        document.body.style.overflow = '';
+    }
+
+    @HostListener('document:keydown.escape')
+    onEscape(): void {
+        this.closeMenu();
+    }
+
+    private loadProfile() {
+        const userId = this.auth.user()?.userID;
+        if (!userId) {
+            this.profileError.set('No user id in token');
+            return;
+        }
+        this.userService.getById(userId).subscribe({
+            next: user => this.profile.set(user),
+            error: err => this.profileError.set(
+                err.status === 404 ? 'User not found'
+                    : err.status === 401 ? 'Session expired — please log in again'
+                        : 'Failed to load profile'
+            )
+        });
+    }
+
+}

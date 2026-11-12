@@ -18,6 +18,13 @@ export interface Product {
     media: MediaResponse[];
 }
 
+export interface NewProduct {
+    name: string;
+    description: string;
+    price: number;
+    quantity: number;
+}
+
 export interface ApiResponse<T> {
     message: string;
     data: T;

@@ -1,0 +1,465 @@
+/* fill the page from the host flex column */
+:host {
+    flex: 1;
+    display: block;
+}
+
+.new-product {
+    width: 100%;
+    min-height: 100%;
+    padding: 40px 5%;
+    box-sizing: border-box;
+    background: var(--background, #f8f4ee);
+    color: var(--primary, #332b25);
+}
+
+/* ============ TWO-COLUMN LAYOUT ============ */
+.new-pr-form {
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) 1.2fr;
+    gap: 0;
+
+    max-width: 1200px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--border, #ece4d9);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(51, 43, 37, 0.05),
+        0 18px 40px rgba(51, 43, 37, 0.08);
+}
+
+//    LEFT — IMAGE PREVIEW PANEL
+.media-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    padding: 32px;
+    background: #faf6f0;
+    border-right: 1px solid var(--border, #ece4d9);
+}
+
+.media-side-head {
+    .st-text {
+        margin: 0 0 6px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--brand, #950c0c);
+    }
+
+    h3 {
+        margin: 0 0 6px;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 22px;
+        font-weight: 400;
+    }
+
+    .nd-text {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted, #8f8378);
+    }
+}
+
+/* --- main preview image --- */
+.preview-main {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #f1ece4;
+    border: 1px solid var(--border, #ece4d9);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    &.is-empty {
+        border: 1.5px dashed #d8cabb;
+        background: #fdf8f2;
+    }
+}
+
+/* empty state — clickable upload area */
+.preview-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+
+    &:hover {
+        background: #fbf2ea;
+    }
+
+    .plus {
+        width: 52px;
+        height: 52px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #fff;
+        border: 1px solid var(--border, #ece4d9);
+        color: var(--brand, #950c0c);
+        font-size: 26px;
+        margin-bottom: 6px;
+    }
+
+    .empty-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--primary, #332b25);
+    }
+
+    .empty-nd-text {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted, #8f8378);
+    }
+}
+
+/* cover badge on first image */
+.cover-tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 5px 12px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--brand, #950c0c);
+    border-radius: 999px;
+}
+
+/* remove current image */
+.remove-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+
+    &:hover {
+        background: rgba(0, 0, 0, 0.75);
+    }
+}
+
+/* --- imagenail strip --- */
+.images {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.image {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s, border-color 0.2s;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    &:hover {
+        opacity: 1;
+    }
+
+    &.active {
+        opacity: 1;
+        border-color: var(--brand, #950c0c);
+    }
+}
+
+.image-add {
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    color: var(--brand, #950c0c);
+    background: #fff;
+    border: 1.5px dashed #d8cabb;
+    opacity: 1;
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--brand, #950c0c);
+        background: #fdf3f2;
+    }
+}
+
+/* ============================================================
+   RIGHT — FORM FIELDS PANEL
+   ============================================================ */
+.detail-pr-form {
+    padding: 40px 44px;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-head {
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border, #ece4d9);
+
+    .st-text {
+        margin: 0 0 8px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--brand, #950c0c);
+    }
+
+    h2 {
+        margin: 0 0 6px;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 28px;
+        font-weight: 400;
+        letter-spacing: -0.5px;
+    }
+
+    .td-text {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted, #8f8378);
+    }
+}
+
+/* ---------- Fields ---------- */
+.field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+
+    label {
+        display: inline-block;
+        margin-bottom: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: var(--primary, #332b25);
+    }
+
+    .req {
+        color: var(--brand, #950c0c);
+        margin-left: 2px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+        width: 100%;
+        padding: 13px 15px;
+        font: inherit;
+        font-size: 14px;
+        color: var(--primary, #332b25);
+        background: #fff;
+        border: 1px solid var(--border, #ece4d9);
+        border-radius: 10px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        box-sizing: border-box;
+
+        &::placeholder {
+            color: #b8ada3;
+        }
+
+        &:hover {
+            border-color: #d8cabb;
+        }
+
+        &:focus {
+            border-color: var(--brand, #950c0c);
+            box-shadow: 0 0 0 3px rgba(149, 12, 12, 0.1);
+        }
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 130px;
+        line-height: 1.6;
+    }
+
+    input.ng-invalid.ng-touched,
+    textarea.ng-invalid.ng-touched {
+        border-color: #c94a42;
+        background: #fdf6f5;
+
+        &:focus {
+            box-shadow: 0 0 0 3px rgba(201, 74, 66, 0.12);
+        }
+    }
+
+    .err {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #c94a42;
+    }
+}
+
+/* ---------- Two-column row ---------- */
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+/* ---------- Price currency ---------- */
+.price-part {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .currency {
+        position: absolute;
+        left: 15px;
+        color: var(--muted, #8f8378);
+        font-size: 14px;
+        pointer-events: none;
+    }
+
+    input {
+        padding-left: 30px !important;
+    }
+}
+
+/* ---------- Actions ---------- */
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 24px;
+    border-top: 1px solid var(--border, #ece4d9);
+}
+
+.btn-submit,
+.btn-reset {
+    padding: 12px 24px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-submit {
+    background: var(--brand, #950c0c);
+    color: #fff;
+    border: 1px solid var(--brand, #950c0c);
+    box-shadow: 0 6px 16px rgba(149, 12, 12, 0.2);
+
+    &:hover:not(:disabled) {
+        background: var(--brand-dark, #720909);
+        transform: translateY(-1px);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+    }
+}
+
+.btn-reset {
+    background: transparent;
+    color: var(--primary, #332b25);
+    border: 1px solid var(--border, #ece4d9);
+
+    &:hover {
+        background: #faf6f0;
+        border-color: #d8cabb;
+    }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+/* tablet — narrow the preview column */
+@media (max-width: 1024px) {
+    .new-pr-form {
+        grid-template-columns: minmax(260px, 0.9fr) 1.2fr;
+    }
+
+    .media-side {
+        padding: 24px;
+    }
+
+    .detail-pr-form {
+        padding: 32px;
+    }
+}
+
+/* mobile — stack the panels */
+@media (max-width: 760px) {
+    .new-product {
+        padding: 20px 14px;
+    }
+
+    .new-pr-form {
+        grid-template-columns: 1fr;
+        border-radius: 16px;
+    }
+
+    .media-side {
+        border-right: none;
+        border-bottom: 1px solid var(--border, #ece4d9);
+    }
+
+    .detail-pr-form {
+        padding: 24px 20px;
+    }
+
+    .form-head h2 {
+        font-size: 22px;
+    }
+
+    .grid-2 {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .actions {
+        flex-direction: column-reverse;
+
+        button {
+            width: 100%;
+        }
+    }
+}

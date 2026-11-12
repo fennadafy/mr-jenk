@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environment/environment';
-import { ApiResponse, FeedResponse, Product } from './product.model';
+import { ApiResponse, FeedResponse, Product, NewProduct } from './product.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
@@ -24,5 +24,18 @@ export class ProductService {
 
     delete(id: string): Observable<ApiResponse<null>> {
         return this.http.delete<ApiResponse<null>>(`${this.base}/${id}`);
+    }
+
+    create(newProduct: NewProduct, files: File[] = []): Observable<Product> {
+        const formDAta = new FormData();
+        formDAta.append('product', new Blob([JSON.stringify(newProduct)], {
+            type: 'application/json'
+        }));
+
+        files.forEach(f => {
+            formDAta.append('files', f);
+        });
+        return this.http.post<ApiResponse<Product>>(`${this.base}/create`, formDAta)
+            .pipe(map(res => res.data));
     }
 }

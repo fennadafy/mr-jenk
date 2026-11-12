@@ -44,6 +44,12 @@ export class AuthService {
 
     private decode(token: string | null): DecodedUser | null {
         if (!token) return null;
-        try { return jwtDecode<DecodedUser>(token); } catch { return null; }
+        try {
+            const decoded = jwtDecode<DecodedUser>(token);
+            return {
+                ...decoded,
+                userID: decoded.sub
+            };
+        } catch { return null; }
     }
 }

@@ -21,4 +21,11 @@ export class UserService {
     getById(userId: string): Observable<UserResponse> {
         return this.http.get<UserResponse>(`${this.base}/${userId}`);
     }
+
+    selectedCountry = 'MA';
+
+    onCountryChange(event: Event): void {
+        const select = event.target as HTMLSelectElement;
+        this.selectedCountry = select.value;
+    }
 }
