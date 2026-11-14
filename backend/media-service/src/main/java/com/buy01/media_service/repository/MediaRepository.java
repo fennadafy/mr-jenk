@@ -1,6 +1,7 @@
 package com.buy01.media_service.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.buy01.media_service.model.Media;
 
@@ -14,4 +15,6 @@ public interface MediaRepository extends MongoRepository<Media, String> {
     List<Media> findByProductIdIn(List<String> productIds);
 
     List<Media> findByProductIdAndIdIn(String productId, List<String> ids);
+
+    Optional<Media> findByOwnerIdAndProductIdIsNull(String ownerId);
 }

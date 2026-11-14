@@ -78,7 +78,7 @@ elif [ ! -e "$CERT_DIR/ca.key" ] && [ ! -e "$CERT_DIR/ca.crt" ]; then
         -addext "basicConstraints=critical,CA:TRUE,pathlen:0" \
         -addext "keyUsage=critical,keyCertSign,cRLSign"
 
-    chmod 644 "$CERT_DIR/ca.key"
+    chmod 600  "$CERT_DIR/ca.key"
 
     echo "CA created successfully."
 

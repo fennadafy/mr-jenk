@@ -6,15 +6,17 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.buy01.media_service.dto.responseDTO.StoredImage;
 import com.buy01.media_service.exception.AppException;
 
 import lombok.RequiredArgsConstructor;
+import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
-
-import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import software.amazon.awssdk.core.exception.SdkClientException;
@@ -23,14 +25,13 @@ import software.amazon.awssdk.core.sync.RequestBody;
 @Service
 @RequiredArgsConstructor
 public class ImageStorageSErvice {
+
     private final S3Client s3Client;
 
     @Value("${rustfs.bucket}")
     private String bucket;
 
-    public String uploadIMage(MultipartFile file, String productId) {
-
-        String objectKey = "products/" + productId + "/" + UUID.randomUUID();
+    public String uploadIMage(MultipartFile file, String objectKey) {
 
         try {
             // construct Put Request targeting the RustFS instance
@@ -64,6 +65,39 @@ public class ImageStorageSErvice {
         }
     }
 
+    public StoredImage downloadImage(String imagePath) {
+        try {
+            GetObjectRequest request = GetObjectRequest.builder()
+                    .bucket(bucket)
+                    .key(imagePath)
+                    .build();
+
+            ResponseBytes<GetObjectResponse> response
+                    = s3Client.getObjectAsBytes(request);
+
+            return new StoredImage(
+                    response.asByteArray(),
+                    response.response().contentType()
+            );
+
+        } catch (S3Exception e) {
+            if (e.statusCode() == 404) {
+                throw new AppException("Image not found", HttpStatus.NOT_FOUND);
+            }
+
+            throw new AppException(
+                    "Unable to retrieve the image",
+                    HttpStatus.BAD_GATEWAY
+            );
+
+        } catch (SdkClientException e) {
+            throw new AppException(
+                    "Could not communicate with RustFS",
+                    HttpStatus.SERVICE_UNAVAILABLE
+            );
+        }
+    }
+
     public void deleteImage(String imagePath) {
         try {
             DeleteObjectRequest request = DeleteObjectRequest.builder()
@@ -78,4 +112,5 @@ public class ImageStorageSErvice {
             throw new AppException("Could not communicate with RustFS", HttpStatus.SERVICE_UNAVAILABLE);
         }
     }
+
 }

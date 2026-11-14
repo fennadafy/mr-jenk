@@ -1,3 +1,4 @@
+# todo check if this is the best way
 x-truststore-env: &truststore-env
   JAVA_TOOL_OPTIONS: >-
     -Djavax.net.ssl.trustStore=/run/secrets/buy01-truststore.p12
