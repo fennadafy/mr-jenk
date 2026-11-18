@@ -11,7 +11,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.buy01.user_service.dto.ApiError;
@@ -46,6 +46,25 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserNotFoundException.class)
     public ResponseEntity<ApiError> notFound(UserNotFoundException e, HttpServletRequest req) {
         return build(HttpStatus.NOT_FOUND, e.getMessage(), req, null);
+    }
+    
+    // ------------------------ media ------------------------
+    @ExceptionHandler(InvalidAvatarException.class)
+    public ResponseEntity<ApiError> invalidAvatar(InvalidAvatarException e, HttpServletRequest req) {
+        return ResponseEntity.badRequest()
+                .body(ApiError.of(HttpStatus.BAD_REQUEST, e.getMessage(), req.getRequestURI(), null));
+    }
+
+    @ExceptionHandler(MediaServiceException.class)
+    public ResponseEntity<ApiError> mediaFailure(MediaServiceException e, HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(ApiError.of(HttpStatus.BAD_GATEWAY, e.getMessage(), req.getRequestURI(), null));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> tooLarge(MaxUploadSizeExceededException e, HttpServletRequest req) {
+        return ResponseEntity.badRequest()
+                .body(ApiError.of(HttpStatus.BAD_REQUEST, "The file exceeds the 2 MB limit", req.getRequestURI(), null));
     }
 
     // validation: with "fields"

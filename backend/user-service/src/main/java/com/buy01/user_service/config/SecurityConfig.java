@@ -32,6 +32,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/users/me").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/users/*").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users/public").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/users/me/avatar").hasRole("SELLER")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(Customizer.withDefaults())

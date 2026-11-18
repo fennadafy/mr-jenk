@@ -30,7 +30,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/media/images")
                         .hasRole("SELLER")
                         .requestMatchers(HttpMethod.GET, "/api/media/images/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/media/images/*/content").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/media/avatars").hasRole("SELLER")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
