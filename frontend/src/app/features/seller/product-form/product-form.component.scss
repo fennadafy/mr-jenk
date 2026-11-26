@@ -1,14 +1,32 @@
-/* fill the page from the host flex column */
 :host {
-    flex: 1;
     display: block;
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--primary);
+
+    --brand: #950c0c;
+    --brand-dark: #720909;
+    --gold: #b69a70;
+    --primary: #332b25;
+    --muted: #8f8378;
+    --background: #f8f4ee;
+    --surface: #f3ede4;
+    --border: #ece4d9;
+    --ok: #3f7a47;
+    --ok-bg: #e6f2e7;
+    --out: #9a3b34;
+    --out-bg: #f9e8e6;
+    --warn: #8a5a12;
+    --warn-bg: #fbf0da;
+    --shadow: 0 2px 6px rgba(51, 43, 37, 0.05), 0 8px 24px rgba(51, 43, 37, 0.06);
+    --shadow-hover: 0 4px 10px rgba(51, 43, 37, 0.06), 0 18px 40px rgba(51, 43, 37, 0.12);
 }
 
-// :host {
-//     display: flex;
-//     flex-direction: column;
-//     min-height: 100vh;
-// }
+:host {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
 
 /* centers the page and caps it at 1240px */
 .products-container {
@@ -17,7 +35,7 @@
     // margin: 0 auto;
     // margin: 11% auto;
     // padding: 8% 5% 0% 5%;
-    margin: 11% auto;
+    margin: 11% auto auto;
     // padding: 0% 5%;
 }
 

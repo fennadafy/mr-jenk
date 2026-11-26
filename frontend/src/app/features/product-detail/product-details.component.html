@@ -1,0 +1,102 @@
+@if (loading()) {
+<div class="loading-state">
+    <div class="loader"></div>
+    <p>Loading product details...</p>
+</div>
+} @else if (error()) {
+<div class="error-state">
+    {{ error() }}
+</div>
+} @else if (product()) {
+
+<main class="product-page">
+
+    <div class="pr-top-bar">
+        <div class="left">
+            <a routerLink="/home">Home</a>
+            <span>/</span>
+            <span>{{ product()?.name }}</span>
+        </div>
+        <div class="right">
+            <button mat-icon-button class="update-btn" (click)="updateProduct()">
+                <mat-icon>update</mat-icon>
+            </button>
+            <button mat-icon-button class="delete-btn">
+                <mat-icon>delete</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <section class="product-container">
+
+        <div class="gallery">
+
+            <div class="main-image">
+                @if (product()?.media?.length) {
+                <img [src]="imageUrl(product()?.media?.[selectedImage]?.imagePath)" [alt]="product()?.name" />
+                } @else {
+                <div class="no-image">
+                    No image available
+                </div>
+                }
+
+                @if (product()?.media?.length) {
+                <span class="image-count">
+                    {{ selectedImage + 1 }} / {{ product()?.media.length }}
+                </span>
+                }
+            </div>
+
+            @if ((product()?.media?.length ?? 0) > 1) {
+            <div class="media">
+                @for (image of product()?.media; track image.id; let i = $index) {
+                <button type="button" class="thumbnail" [class.active]="selectedImage === i" (click)="selectImage(i)">
+                    <img [src]="imageUrl(image.imagePath)" [alt]="product()?.name" />
+                </button>
+                }
+            </div>
+            }
+
+        </div>
+
+        <div class="product-info">
+
+            <span class="eyebrow">PUREST COLLECTION</span>
+
+            <h1>{{ product()?.name }}</h1>
+
+            <p class="price">
+                {{ product()?.price }} {{ currency }}
+            </p>
+
+            <div class="divider"></div>
+            <h3>Product description</h3>
+            <p class="description">{{ product()?.description }}</p>
+
+            <div class="stock">
+                <span class="stock-dot"></span>
+                {{ product()?.quantity }} pieces available
+            </div>
+            <div class="divider"></div>
+            <div class="seller-card">
+
+                <div class="seller-avatar">
+                    @if (product()?.ownerAvatar) {
+                    <img [src]="product()?.ownerAvatar" alt="Seller" />
+                    } @else {
+                    {{ product()?.ownerName.charAt(0).toUpperCase() }}
+                    }
+                </div>
+
+                <div class="seller-details">
+                    <span>Sold by</span>
+                    <strong>{{ product()?.ownerName }}</strong>
+                </div>
+                <span class="seller-badge">Seller</span>
+            </div>
+        </div>
+
+    </section>
+
+</main>
+}

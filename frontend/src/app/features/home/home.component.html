@@ -1,6 +1,4 @@
-<!-- <app-navbar></app-navbar> -->
-
-<!-- <main class="products-container"> -->
+<main class="products-container">
     <!-- @if (openPrForm()) {
     <app-new-product (productCreated)="onPrCreated($event)"></app-new-product>
     } @else{ -->
@@ -64,7 +62,7 @@
                                 <i class="dot" aria-hidden="true"></i>
                                 @if (isOwner(p)) {Yours}
                             </span>
-                            <span class="hover-action">View details <span aria-hidden="true">↗</span></span>
+                            <span class="hover-action" (click)="viewPrDetails(p.id)">View details <span aria-hidden="true">↗</span></span>
                         </a>
 
                         @if (p.media?.length > 0) {
@@ -116,5 +114,4 @@
         </section>
     </div>
     <!-- } -->
-<!-- </main> -->
-<!-- <app-footer></app-footer> -->
+</main>

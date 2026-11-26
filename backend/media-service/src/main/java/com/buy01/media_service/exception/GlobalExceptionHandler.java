@@ -14,6 +14,8 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import com.mongodb.MongoSocketException;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.data.mongodb.core.aggregation.ArithmeticOperators.Exp;
+
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 
@@ -141,9 +143,11 @@ public class GlobalExceptionHandler {
                         Exception exp,
                         HttpServletRequest req) {
 
-                System.out.println("--------------------------TRACK EXCEPTION ");
+                System.out.println("--------------------------TRACK EXCEPTION MEDIA");
                 System.out.println(exp.getClass());
                 System.out.println(exp.getClass().getName());
+                System.out.println("EXCEPTION MESSAGE: " + exp.getMessage());
+                exp.printStackTrace();
                 System.out.println("----------------------------------------------------");
 
                 if (exp instanceof MongoSocketException) {

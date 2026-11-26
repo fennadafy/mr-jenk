@@ -28,6 +28,8 @@ export class HomeComponent implements OnInit {
   feed = signal<FeedResponse<Product> | null>(null);
   productsError = signal<string | null>(null);
   productsLoading = signal(false);
+  maxIMages = 4;
+
 
   private page = 0;
   private readonly size = 100;
@@ -43,7 +45,7 @@ export class HomeComponent implements OnInit {
 
   newProduct() {
     // this.productService.openPrForm.set(true);
-    this.router.navigate(['/home/new-product']);
+    this.router.navigate(['/new-product']);
   }
 
   formatPrice(price: number | null): string {
@@ -99,6 +101,17 @@ export class HomeComponent implements OnInit {
     this.feed.set(updatedFEed);
   }
 
+  private loadPr(id: string) {
+    this.productService.getById(id).subscribe({
+      next: product => {
+        console.log('------->Product details:', product);
+      },
+      error: err => {
+        console.error('Failed to load product details:', err);
+      }
+    });
+  }
+
   private loadPRoducts() {
     this.productsLoading.set(true);
     this.productsError.set(null);
@@ -149,5 +162,10 @@ export class HomeComponent implements OnInit {
   isLowStock(p: any): boolean {
     return (p.quantity ?? 0) > 0 && p.quantity <= 3;
   }
-  maxIMages = 4;
+
+  viewPrDetails(productId: string): void {
+    console.log("START FETCHING PRODUCT DATA", productId);
+    this.router.navigate(['/product', productId]);
+    this.loadPr(productId);
+  }
 }

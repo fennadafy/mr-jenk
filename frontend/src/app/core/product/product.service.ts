@@ -2,15 +2,13 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../../environment/environment';
-import { ApiResponse, FeedResponse, Product, NewProduct } from './product.model';
+import { ApiResponse, FeedResponse, Product, NewProduct, UpdatePrDTO } from './product.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
     private http = inject(HttpClient);
     private readonly base = `${environment.apiUrl}/product-service/api/miapp/products`;
     // openPrForm = signal(false);
-
-
 
     list(page = 0, size = 10): Observable<FeedResponse<Product>> {
         const params = new HttpParams().set('page', page).set('size', size);
@@ -40,5 +38,23 @@ export class ProductService {
         });
         return this.http.post<ApiResponse<Product>>(`${this.base}/create`, formDAta)
             .pipe(map(res => res.data));
+    }
+
+    update(id: string, product: UpdatePrDTO, files: File[], filesIds: string[]) {
+        const formData = new FormData();
+        formData.append('product', new Blob([JSON.stringify(product)], { type: 'application/json' }));
+
+        files.forEach(file => {
+            formData.append('files', file);
+        });
+
+        filesIds.forEach(id => {
+            formData.append('filesIds', id);
+        });
+
+        return this.http.patch<ApiResponse<Product>>(
+            `${this.base}/${id}`,
+            formData
+        );
     }
 }

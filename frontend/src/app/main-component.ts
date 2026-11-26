@@ -1,8 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { FooterComponent } from './shared/components/footer/footer.component';
 import { NavbarComponent } from './shared/components/navbar/navbar.component';
-
+import { AuthService } from './core/auth/auth.service';
 
 @Component({
     selector: 'app-main',
@@ -15,4 +15,7 @@ import { NavbarComponent } from './shared/components/navbar/navbar.component';
     templateUrl: './main-component.html',
     styleUrl: './main-compopnent.scss'
 })
-export class MainComponent { }
+export class MainComponent {
+    readonly auth = inject(AuthService);
+
+}

@@ -1,8 +1,10 @@
-import { Component, EventEmitter, inject, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Output, signal } from '@angular/core';
 import { ProductService } from '../../../core/product/product.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { NewProduct, Product } from '../../../core/product/product.model';
+import { MediaResponse, NewProduct, Product, UpdatePrDTO } from '../../../core/product/product.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute, Router } from '@angular/router';
+import { environment } from '../../../../environment/environment';
 
 @Component({
     standalone: true,
@@ -17,6 +19,8 @@ export class ProducrFormComponent {
     newPrForm: FormGroup;
     selectedFiles: File[] = [];
     public snack = inject(MatSnackBar);
+    router = inject(Router);
+
 
     errMessage: String = "";
     // successMessage: String = "";
@@ -25,6 +29,75 @@ export class ProducrFormComponent {
 
     images: string[] = [];
     activeIndex = 0;
+
+
+    //EDIT PR
+    private route = inject(ActivatedRoute);
+    editMode = signal(false);
+    productId: string | null = null;
+    filesIds: string[] = [];
+    ngOnInit(): void {
+
+        this.route.paramMap.subscribe(params => {
+
+            const id = params.get('id');
+
+            if (id) {
+                this.editMode.set(true);
+                this.productId = id;
+                this.loadProduct(id);
+            } else {
+                this.editMode.set(false);
+                this.productId = null;
+            }
+
+        });
+    }
+
+    imageUrl(path: string | null | undefined): string {
+        if (!path) return '';
+        return `${environment.mediaUrl}/${path.replace(/^\/+/, '')}`;
+    }
+
+    loadProduct(id: string): void {
+
+        this.isSubmitting = true;
+
+        this.productService.getById(id).subscribe({
+
+            next: (prData) => {
+
+                const product = prData;
+
+                this.newPrForm.patchValue({
+                    name: product.name,
+                    description: product.description,
+                    price: product.price,
+                    quantity: product.quantity
+                });
+
+                // Existing image IDs
+                this.filesIds = product.media?.map(
+                    (image: MediaResponse) => image.id
+                ) ?? [];
+
+                // Existing image URLs
+                this.images = product.media?.map(
+                    (image: MediaResponse) => this.imageUrl(image.imagePath)
+                ) ?? [];
+
+                this.activeIndex = 0;
+
+                this.isSubmitting = false;
+            },
+
+            error: (err) => {
+                console.error(err);
+                this.isSubmitting = false;
+            }
+
+        });
+    }
 
     constructor(private fb: FormBuilder) {
         this.newPrForm = this.fb.group({
@@ -75,7 +148,58 @@ export class ProducrFormComponent {
             this.snack.open(JSON.stringify('INVALID FORM', null, 2), 'Close', { duration: 10000 });
             return;
         }
+        if (this.editMode()) {
+            this.updatePr();
+            return;
+        }
 
+        this.createPr();
+
+
+    }
+    updatePr(): void {
+
+        if (!this.productId) return;
+
+        const updatedPr: UpdatePrDTO = this.newPrForm.getRawValue();
+
+        this.productService.update(
+            this.productId,
+            updatedPr,
+            this.selectedFiles,
+            this.filesIds
+        ).subscribe({
+
+            next: (response) => {
+
+                console.log('PRODUCT UPDATED => ', response);
+
+                this.snack.open(
+                    'PRODUCT UPDATED SUCCESSFULLY',
+                    'Close',
+                    { duration: 5000 }
+                );
+
+                this.router.navigate(['/product', this.productId]);
+            },
+
+            error: (err) => {
+
+                console.error('UPDATE ERROR => ', err);
+
+                this.errMessage = err.error?.errMessage
+                    ?? err.error?.message
+                    ?? 'Unable to update product';
+
+                this.snack.open(
+                    this.errMessage = err.error?.errMessage ?? err.error?.message ?? 'an unexpected error',
+                    'Close',
+                    { duration: 10000 }
+                );
+            }
+        });
+    }
+    createPr() {
         const newPr: NewProduct = this.newPrForm.getRawValue();
         this.productService.create(newPr, this.selectedFiles)
             .subscribe(
@@ -89,7 +213,7 @@ export class ProducrFormComponent {
                         this.selectedFiles = [];
                         this.snack.open(JSON.stringify("CREATED SUCCESSFILLY", null, 2), 'Close', { duration: 10000 });
                         // this.productService.openPrForm.set(false);
-
+                        this.router.navigate(['']);
                     },
 
                     error: (err) => {

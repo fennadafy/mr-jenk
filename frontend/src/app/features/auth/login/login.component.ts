@@ -23,7 +23,9 @@ export class LoginComponent {
   submit() {
     this.auth.login(this.email, this.password).subscribe({
       next: () => {
-        this.router.navigate(['/home']);
+        // this.router.navigate(['/home']);
+        this.router.navigate(['/']);
+
       },
       error: (err: HttpErrorResponse) => {
         console.log("ERROR -=> ", JSON.stringify(err.error, null, 2));

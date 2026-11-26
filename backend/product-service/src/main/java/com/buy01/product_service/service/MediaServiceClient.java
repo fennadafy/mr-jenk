@@ -117,10 +117,10 @@ public class MediaServiceClient {
                     .retrieve()
                     .body(new ParameterizedTypeReference<APIresponse<Map<String, List<MediaResponse>>>>() {
                     });
-            System.out.println("===========================RESP IMAGE =>" + resp.data());
             if (resp == null || resp.data() == null) {
                 return Map.of();
             }
+            System.out.println("===========================RESP IMAGE =>" + resp.data());
             return resp.data();
 
         } catch (

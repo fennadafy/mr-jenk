@@ -4,5 +4,6 @@ import { ProducrFormComponent } from '../seller/product-form/product-form.compon
 
 export const HOME_ROUTES: Routes = [
     { path: '', component: HomeComponent },
-    { path: 'new-product', component: ProducrFormComponent }
+    { path: 'new-product', component: ProducrFormComponent },
+    { path: 'edit-product/:id', component: ProducrFormComponent }
 ];                                                                                                        

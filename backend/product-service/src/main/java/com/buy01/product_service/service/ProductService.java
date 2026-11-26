@@ -164,8 +164,11 @@ public class ProductService {
             mediaServiceClient.uploadImages(files, prID, auth);
         }
 
-        List<MediaResponse> media = mediaServiceClient.getImagesByIds(List.of(prID))
-                .get(prID);
+        // List<MediaResponse> media = mediaServiceClient.getImagesByIds(List.of(prID))
+        // .get(prID);
+        Map<String, List<MediaResponse>> imagesMap = mediaServiceClient.getImagesByIds(List.of(prID));
+
+        List<MediaResponse> media = imagesMap.getOrDefault(prID, List.of());
 
         return productMapper.toDTO(product, authUser, media);
     }

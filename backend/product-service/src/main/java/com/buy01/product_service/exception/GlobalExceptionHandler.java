@@ -136,9 +136,11 @@ public class GlobalExceptionHandler {
                         Exception exp,
                         HttpServletRequest req) {
 
-                System.out.println("--------------------------TRACK EXCEPTION ");
+                System.out.println("--------------------------PRODUCT TRACK EXCEPTION ");
                 System.out.println(exp.getClass());
                 System.out.println(exp.getClass().getName());
+                System.out.println("EXCEPTION MESSAGE: " + exp.getMessage());
+                exp.printStackTrace();
                 System.out.println("----------------------------------------------------");
 
                 if (exp instanceof MongoSocketException) {

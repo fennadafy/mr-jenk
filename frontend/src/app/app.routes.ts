@@ -25,7 +25,8 @@ export const routes: Routes = [
         component: MainComponent,
         children: [
             {
-                path: 'home',
+                // path: 'home',
+                path: '',
                 canActivate: [authGuard],
                 loadChildren: () =>
                     import('./features/home/home.routes')
@@ -39,9 +40,13 @@ export const routes: Routes = [
             },
             {
                 path: 'new-product',
-                // canActivate: [authGuard],
+                canActivate: [authGuard],
                 loadChildren: () => import('./features/home/home.routes').then(m => m.HOME_ROUTES)
             },
+            {
+                path: 'product/:id',
+                loadChildren: () => import('./features/seller/seller.routes').then(m => m.PR_ROUTES)
+            }
         ]
     }
 ];

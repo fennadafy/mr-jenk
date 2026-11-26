@@ -32,10 +32,7 @@
 .products-container {
     flex: 1;
     max-width: 1240px;
-    // margin: 0 auto;
-    // margin: 11% auto;
-    // padding: 8% 5% 0% 5%;
-    margin: 11% auto;
+    margin: 11% auto auto;
     padding: 0% 5%;
 }
 
@@ -302,7 +299,6 @@
     }
 }
 
-/* floating CTA that slides up over the image on hover */
 .hover-action {
     position: absolute;
     left: 10px;
@@ -322,11 +318,11 @@
     pointer-events: none;
 }
 
-/* reveal the hover CTA on mouse hover or keyboard focus */
 .media-main:hover .hover-action,
 .media-main:focus-visible .hover-action {
     opacity: 1;
     transform: translateY(0);
+    pointer-events: auto;
 }
 
 /* horizontal row of small preview imagenails */
@@ -620,7 +616,7 @@ button:focus-visible {
 @media (max-width: 760px) {
     .products-container {
         // padding: 0 14px 70px;
-        margin: 31% auto;
+        margin: 31% auto auto;
     }
 
     .products-top {

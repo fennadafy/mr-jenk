@@ -1,7 +1,12 @@
+@if (auth.isAuthenticated()) {
 <app-navbar></app-navbar>
 
-<main class="products-container">
-    <router-outlet></router-outlet>
-</main>
+<!-- <main class="products-container"> -->
+<router-outlet></router-outlet>
+<!-- </main> -->
 
 <app-footer></app-footer>
+}
+@else {
+<router-outlet></router-outlet>
+}
