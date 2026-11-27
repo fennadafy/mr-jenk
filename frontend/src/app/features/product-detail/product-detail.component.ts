@@ -1,34 +1,17 @@
-// import { Component, OnInit, inject } from '@angular/core';
-// import { ActivatedRoute } from '@angular/router';
-
-// @Component({
-//     selector: 'app-product-detail',
-//     standalone: true,
-//     templateUrl: './product-details.component.html',
-//     // styleUrl: './product-detail.component.scss'
-// })
-// export class PrDetailComponent implements OnInit {
-
-//     // private route = inject(ActivatedRoute);
-
-//     ngOnInit(): void {
-//         // const productId = this.route.snapshot.paramMap.get('id');
-//         // console.log('Product ID:', productId);
-//     }
-// }
 import { Component, OnInit, inject, ChangeDetectorRef, signal, DestroyRef } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService } from '../../core/product/product.service';
 import { Product } from '../../core/product/product.model';
 import { AuthService } from '../../core/auth/auth.service';
-// import { AuthService } from '../../services/auth.service';
-// import { Product } from '../../models/product.model';
-// import { environment } from '../../../environments/environment';
 import { environment } from '../../../environment/environment';
 import { timer } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ConfirmActs } from '../../shared/components/confirmDialog/confirmD.component';
+import { UserService } from '../../core/user/user.service';
+
 @Component({
     selector: 'app-product-detail',
     standalone: true,
@@ -37,7 +20,7 @@ import { MatButtonModule } from '@angular/material/button';
     styleUrl: './product-details.component.scss'
 })
 export class PrDetailComponent implements OnInit {
-
+    private userService = inject(UserService);
     private route = inject(ActivatedRoute);
     private router = inject(Router);
     private productService = inject(ProductService);
@@ -45,13 +28,16 @@ export class PrDetailComponent implements OnInit {
     private cdr = inject(ChangeDetectorRef);
     private destroyRef = inject(DestroyRef);
     currency = 'USD';
+    private snack = inject(MatSnackBar);
 
     product = signal<Product | null>(null);
-
     loading = signal(true);
     error = signal<string | null>(null);
-
     selectedImage = 0;
+
+    formatPrice(price: number | null | undefined): string {
+        return `${this.userService.currency().code} ${price}`;
+    }
 
     get currentUserId(): string | null {
         return this.authService.user()?.userID ?? null;
@@ -103,25 +89,49 @@ export class PrDetailComponent implements OnInit {
         this.selectedImage = index;
     }
 
-    // updateProduct(): void {
-    //     if (!this.product()) return;
-
-    //     this.router.navigate(['/edit-product', this.product()?.id]);
-    // }
 
     updateProduct(): void {
         const id = this.product()?.id;
-
         if (!id) return;
-
         this.router.navigate(['/edit-product', id]);
     }
 
+
     deleteProduct(): void {
-        if (!this.product()) return;
+        const pr = this.product();
+        if (!pr) return;
 
-        if (!confirm(`Delete "${this.product()?.name}"?`)) return;
+        const snackRef = this.snack.openFromComponent(
+            ConfirmActs,
+            {
+                data: { productName: pr.name },
+                duration: 10000,
+                horizontalPosition: 'center',
+                verticalPosition: 'top',
+                panelClass: ['delete-confirm-panel']
+            }
+        );
 
-        // Connect your deleteProduct API method here.
+        snackRef.onAction().subscribe(() => {
+            this.productService.delete(pr.id).subscribe({
+                next: () => {
+                    this.router.navigate(['/']);
+                    this.snack.open('Product deleted successfully', 'Close', {
+                        duration: 4000,
+                        horizontalPosition: 'end',
+                        verticalPosition: 'top'
+                    });
+                },
+
+                error: (err) => {
+                    console.error('DELETE ERROR => ', err);
+                    this.snack.open(
+                        err.error?.errMessage ?? 'Unable to delete product',
+                        'Close',
+                        { duration: 5000 }
+                    );
+                }
+            });
+        });
     }
 }

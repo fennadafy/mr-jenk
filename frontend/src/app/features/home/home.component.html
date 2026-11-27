@@ -1,7 +1,4 @@
 <main class="products-container">
-    <!-- @if (openPrForm()) {
-    <app-new-product (productCreated)="onPrCreated($event)"></app-new-product>
-    } @else{ -->
     <div class="">
         <header class="products-top">
             <h1>A <em>considered</em> way to live</h1>
@@ -18,7 +15,6 @@
                     }
                 </div>
 
-                <!-- <a class="create-btn" (click)="NewPRFOrm()"> -->
                 <a class="create-btn" (click)="newProduct()">
                     <span aria-hidden="true">+</span> Add a new arrival
                 </a>
@@ -39,7 +35,6 @@
                 <span class="empty-icon" aria-hidden="true">✧</span>
                 <h3>No pieces yet</h3>
                 <p>Add your first piece to start the collection.</p>
-                <!-- <a class="create-btn" (click)="NewPRFOrm()">Add your first arrival</a> -->
                 <a class="create-btn" (click)="newProduct()">Add your first arrival</a>
 
             </div>
@@ -62,7 +57,8 @@
                                 <i class="dot" aria-hidden="true"></i>
                                 @if (isOwner(p)) {Yours}
                             </span>
-                            <span class="hover-action" (click)="viewPrDetails(p.id)">View details <span aria-hidden="true">↗</span></span>
+                            <span class="hover-action" (click)="viewPrDetails(p.id)">View details <span
+                                    aria-hidden="true">↗</span></span>
                         </a>
 
                         @if (p.media?.length > 0) {
@@ -85,14 +81,6 @@
                     </div>
 
                     <div class="body">
-                        <!-- <div class="seller">
-                        @if (p.ownerAvatar) {
-                        <img class="avatar" [src]="imageUrl(p.ownerAvatar)" [alt]="p.ownerName" loading="lazy" />
-                        } @else {
-                        <span class="avatar avatar-placeholder">{{ p.ownerName.charAt(0).toUpperCase() }}</span>
-                        }
-                        <span class="seller-name">{{ p.ownerName }}</span>
-                    </div> -->
                         <a class="name">{{ p.name }}</a>
                         <div class="price-row">
                             <span class="price">{{ formatPrice(p.price) }}</span>

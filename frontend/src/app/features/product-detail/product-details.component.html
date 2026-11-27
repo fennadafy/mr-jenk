@@ -21,7 +21,7 @@
             <button mat-icon-button class="update-btn" (click)="updateProduct()">
                 <mat-icon>update</mat-icon>
             </button>
-            <button mat-icon-button class="delete-btn">
+            <button mat-icon-button class="delete-btn" (click)="deleteProduct()">
                 <mat-icon>delete</mat-icon>
             </button>
         </div>
@@ -66,7 +66,7 @@
             <h1>{{ product()?.name }}</h1>
 
             <p class="price">
-                {{ product()?.price }} {{ currency }}
+                {{ formatPrice(product()?.price) }}
             </p>
 
             <div class="divider"></div>

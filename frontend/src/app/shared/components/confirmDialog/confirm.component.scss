@@ -1,0 +1,115 @@
+.delete-snackbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 8px;
+    color: #fff0f0;
+
+    background: #EDE5DC;
+    color: #222;
+
+
+    .message {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+
+        .icon {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            border-radius: 50%;
+            background: #fff0f0;
+            color: #950c0c;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .text {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+
+            strong {
+                font-size: 14px;
+                font-weight: 600;
+            }
+
+            span {
+                font-size: 12px;
+                color: #777;
+            }
+        }
+    }
+
+    .actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        .cancel-btn {
+            color: #777;
+        }
+
+        .delete-btn {
+            color: #950c0c;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            color: #999;
+        }
+    }
+}
+
+@media (max-width: 500px) {
+    .delete-snackbar {
+        flex-direction: column;
+        align-items: stretch;
+
+        .actions {
+            justify-content: flex-end;
+        }
+    }
+}
+
+
+.delete-snackbar {
+    background: #fff;
+    color: #212121;
+
+    .message {
+        .icon {
+            background: #FCE8E6;
+            color: #B3261E;
+        }
+
+        .text {
+            strong {
+                color: #212121;
+            }
+
+            span {
+                color: #616161;
+            }
+        }
+    }
+
+    .actions {
+        .cancel-btn {
+            color: #424242;
+        }
+
+        .delete-btn {
+            color: #B3261E;
+            font-weight: 600;
+
+            &:hover {
+                background: #FCE8E6;
+            }
+        }
+    }
+}

@@ -3,8 +3,6 @@ package com.buy01.product_service.service;
 import java.util.List;
 import java.util.Map;
 
-import javax.print.attribute.standard.Media;
-
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
@@ -15,7 +13,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.buy01.product_service.dto.responseDTO.APIresponse;
 import com.buy01.product_service.dto.responseDTO.MediaResponse;

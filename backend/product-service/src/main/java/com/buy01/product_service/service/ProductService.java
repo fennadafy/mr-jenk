@@ -55,9 +55,7 @@ public class ProductService {
         pr.setCreatedAt(Instant.now());
 
         Product product = productRepository.save(pr);
-        // System.out.println("=================[2] PRODUCT SSAVED WITH ID => " +
-        // product.getId());
-
+        
         try {
             List<MediaResponse> mediaREsponse = List.of();
             if (files != null && !files.isEmpty()) {
@@ -154,8 +152,6 @@ public class ProductService {
             pr.get().setQuantity(updatePr.getQuantity());
         }
 
-        Product product = productRepository.save(pr.get());
-
         if (fileIds != null && !fileIds.isEmpty()) {
             mediaServiceClient.deleteImages(prID, fileIds, auth);
         }
@@ -164,6 +160,7 @@ public class ProductService {
             mediaServiceClient.uploadImages(files, prID, auth);
         }
 
+        Product product = productRepository.save(pr.get());
         // List<MediaResponse> media = mediaServiceClient.getImagesByIds(List.of(prID))
         // .get(prID);
         Map<String, List<MediaResponse>> imagesMap = mediaServiceClient.getImagesByIds(List.of(prID));

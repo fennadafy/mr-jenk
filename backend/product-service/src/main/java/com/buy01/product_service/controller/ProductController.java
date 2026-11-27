@@ -71,13 +71,10 @@ public class ProductController {
     }
 
     @PatchMapping(value = "/{prID}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    // public ResponseEntity<APIresponse<PrResponse>> updateProduct(@PathVariable
-    // String prID, Authentication auth,
-    // @Valid @RequestBody UpdatePrDTO updatePrDTO) {
     public ResponseEntity<APIresponse<PrResponse>> updateProduct(@PathVariable String prID, Authentication auth,
             @RequestPart("product") @Valid UpdatePrDTO updatePrDTO,
             @RequestPart(value = "files", required = false) List<MultipartFile> files,
-            @RequestPart(value = "filesIds", required = false) List<String> filesIds, @RequestHeader(HttpHeaders.AUTHORIZATION) String authorisation) {
+            @RequestParam(value = "filesIds", required = false) List<String> filesIds, @RequestHeader(HttpHeaders.AUTHORIZATION) String authorisation) {
 
         String authID = auth.getName();
         PrResponse updatedPr = productService.updateProduct(prID, authID, updatePrDTO, files, filesIds, authorisation);

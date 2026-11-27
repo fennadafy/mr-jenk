@@ -51,14 +51,15 @@
                 <header class="form-head">
                     <p class="st-text">{{ editMode() ? "Update your catalog" : "Add to catalog"}}</p>
                     <h2>{{ editMode() ? "Update Product" : "New Product"}} </h2>
-                    <p class="td-text">{{ editMode() ? "Refine your product information." : "Fill in the details — you can edit them later."}}</p>
+                    <p class="td-text">{{ editMode() ? "Refine your product information." : "Fill in the details — you
+                        can edit them later."}}</p>
                 </header>
 
                 <div class="field">
                     <label for="name">Product name <span class="req">*</span></label>
                     <input id="name" type="text" formControlName="name" placeholder="e.g. Gold Bracelet"
                         autocomplete="off">
-                    @if (newPrForm.get('name')?.touched && newPrForm.get('name')?.invalid) {
+                    @if (newPrForm.get('name')?.touched && newPrForm.get('name')?.invalid ) {
                     <small class="err">Product name is required</small>
                     }
                 </div>
@@ -76,7 +77,8 @@
                     <div class="field">
                         <label for="price">Price <span class="req">*</span></label>
                         <div class="price-part">
-                            <span class="currency">$</span>
+                            <span class="currency" [class.dh-currency]="userService.currency().sym === 'DH'">{{
+                                currency()}}</span>
                             <input id="price" type="number" formControlName="price" min="0" step="0.01"
                                 placeholder="0.00">
                         </div>

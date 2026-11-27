@@ -15,7 +15,7 @@ import { AuthService } from './core/auth/auth.service';
     templateUrl: './main-component.html',
     styleUrl: './main-compopnent.scss'
 })
+
 export class MainComponent {
     readonly auth = inject(AuthService);
-
 }

@@ -5,10 +5,6 @@
     color: #242424;
 }
 
-// .mdc-icon-button .mat-icon {
-//     color: #8888;
-// }
-
 .product-page {
     max-width: 1250px;
     margin: 0 auto;
@@ -461,5 +457,93 @@ h3 {
     .form-row {
         grid-template-columns: 1fr;
         gap: 0;
+    }
+}
+
+
+// SNACK STYLE
+:host {
+    display: block;
+    width: 100%;
+}
+
+.delete-snackbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 8px 4px;
+
+    .message {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+
+        .icon {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: #fff1f1;
+            color: #950c0c;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            mat-icon {
+                font-size: 23px;
+                width: 23px;
+                height: 23px;
+            }
+        }
+
+        .text {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+
+            strong {
+                font-size: 14px;
+                font-weight: 600;
+                color: #222;
+            }
+
+            span {
+                font-size: 12px;
+                color: #777;
+                line-height: 1.4;
+            }
+        }
+    }
+
+    .actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+
+        .cancel-btn {
+            color: #777;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .delete-btn {
+            background: #950c0c;
+            color: white;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 0 16px;
+
+            &:hover {
+                background: #760909;
+            }
+        }
+
+        .close-btn {
+            color: #999;
+        }
     }
 }

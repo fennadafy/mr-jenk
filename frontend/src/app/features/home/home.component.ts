@@ -29,19 +29,9 @@ export class HomeComponent implements OnInit {
   productsError = signal<string | null>(null);
   productsLoading = signal(false);
   maxIMages = 4;
-
-
   private page = 0;
   private readonly size = 100;
-  // openPrForm = signal(false);
-  // openPrForm = this.productService.openPrForm;
 
-  // selectedCountry = 'MA';
-
-  // onCountryChange(event: Event): void {
-  //   const select = event.target as HTMLSelectElement;
-  //   this.selectedCountry = select.value;
-  // }
 
   newProduct() {
     // this.productService.openPrForm.set(true);
@@ -49,27 +39,9 @@ export class HomeComponent implements OnInit {
   }
 
   formatPrice(price: number | null): string {
-    if (price === null) return '—';
-
-    const currencies: Record<string, string> = {
-      MA: 'MAD',
-      FR: 'EUR',
-      GB: 'GBP',
-      US: 'USD',
-      AE: 'AED',
-      CA: 'CAD'
-    };
-
-    const currency = currencies[this.userService.selectedCountry] || 'MAD';
-
-    return new Intl.NumberFormat('en', {
-      style: 'currency',
-      currency
-    }).format(price);
+    return `${this.userService.currency().code} ${price}`;
   }
 
-
-  // Store the selected image index for each product
   selectedImages = signal<Record<string, number>>({});
 
   getSelectedImageIndex(productId: string): number {
@@ -83,12 +55,7 @@ export class HomeComponent implements OnInit {
     }));
   }
 
-  // NewPRFOrm() {
-  //   this.productService.openPrForm.set(true);
-  // }
-
   ngOnInit(): void {
-    // this.loadProfile();
     this.loadPRoducts();
   }
 

@@ -38,11 +38,10 @@ export class NavbarComponent {
         'Ꝏ TIMELESS ELEGANCE, EVERY DAY',
         '✦ DISCOVER THE BEAUTY OF PUREST',
         '✦ A TOUCH OF ELEGANCE IN EVERY DETAIL',
-        'Ꝏ JEWELRY DESIGNED TO LAST FOREVER',
+        'Ꝏ ITEMS DESIGNED TO LAST FOREVER',
         '✦ Rated 4.8/5 by 12,000+ women'
     ];
 
-    // timer(0, 3000) starts immediately (0 delay) and emits every 3000ms (3 seconds)
     currentSentence$ = timer(0, 2000).pipe(
         map(tick => this.sentences[tick % this.sentences.length])
     )

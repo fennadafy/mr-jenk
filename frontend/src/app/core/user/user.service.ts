@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environment/environment';
@@ -22,10 +22,18 @@ export class UserService {
         return this.http.get<UserResponse>(`${this.base}/${userId}`);
     }
 
-    selectedCountry = 'MA';
+    private _currency = signal({ code: 'MAD', sym: 'DH' });
+
+    currency = this._currency.asReadonly();
 
     onCountryChange(event: Event): void {
-        const select = event.target as HTMLSelectElement;
-        this.selectedCountry = select.value;
+        const country = (event.target as HTMLSelectElement).value;
+        const currencies: Record<string, { code: string, sym: string }> = {
+            MA: { code: 'MAD', sym: 'DH' },
+            US: { code: 'USD', sym: '$' },
+            FR: { code: 'EUR', sym: '€' },
+        };
+
+        this._currency.set(currencies[country] ?? currencies['MAD']);
     }
 }
