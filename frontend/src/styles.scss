@@ -44,3 +44,12 @@ body {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16) !important;
   }
 }
+
+/* Snackbar styles */
+.snack-success {
+  --mdc-snackbar-container-color: #2e7d32;
+}
+
+.snack-error {
+  --mdc-snackbar-container-color: #c62828;
+}

@@ -4,7 +4,6 @@ const services = [
     user: process.env.USER_DB_USER,
     pass: process.env.USER_DB_PASSWORD
   },
-  // { db: "user_db", user: "user_service", pass: "user_pass" },
   {
     db: "product_db",
     user: process.env.PRODUCT_DB_USER,
@@ -18,6 +17,7 @@ const services = [
 ];
 
 services.forEach(({ db: dbName, user, pass }) => {
+   if (!user || !pass) throw new Error("Missing credentials for " + dbName);
   const database = db.getSiblingDB(dbName);
   database.createUser({
     user: user,

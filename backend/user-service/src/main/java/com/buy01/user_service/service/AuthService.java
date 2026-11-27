@@ -32,11 +32,11 @@ public class AuthService {
     public UserResponse register(RegisterRequest req) {
 
         if (!req.role().equals(Role.SELLER) && !req.role().equals(Role.CLIENT)) {
-            throw new InvalidRoleException("Role must be CLIENT or SELLER");
+            throw new InvalidRoleException();
         }
         String email = req.email().trim().toLowerCase();
         if (userRepository.existsByEmail(email)) {
-            throw new EmailAlreadyExistsException(email);
+            throw new EmailAlreadyExistsException();
         }
 
         User user = new User();
@@ -48,7 +48,7 @@ public class AuthService {
         try {
             return UserResponse.mapToResponse(userRepository.save(user));
         } catch (DuplicateKeyException e) {
-            throw new EmailAlreadyExistsException(email);
+            throw new EmailAlreadyExistsException();
         }
     }
 

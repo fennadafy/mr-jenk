@@ -21,8 +21,8 @@ import { AsyncPipe } from '@angular/common';
 })
 
 export class HomeComponent implements OnInit {
-  auth = inject(AuthService);
   private userService = inject(UserService);
+  private auth = inject(AuthService);
   private productService = inject(ProductService);
   private router = inject(Router);
   feed = signal<FeedResponse<Product> | null>(null);
@@ -82,18 +82,33 @@ export class HomeComponent implements OnInit {
   private loadPRoducts() {
     this.productsLoading.set(true);
     this.productsError.set(null);
+    console.log("TEST producrts=> ");
 
     this.productService.list(this.page, this.size).subscribe({
       next: feed => {
         this.feed.set(feed);
         this.productsLoading.set(false);
+        console.log("01TEST producrts=> ", this.feed);
+
       },
       error: err => {
         this.productsLoading.set(false);
+
+        console.error('========== PRODUCTS ERROR ==========');
+        console.error('Status:', err.status);
+        console.error('Status text:', err.statusText);
+        console.error('Message:', err.message);
+        console.error('URL:', err.url);
+        console.error('Error body:', err.error);
+        console.error('Full error:', err);
+
+
         this.productsError.set(
           err.status === 401 ? 'Session expired — please log in again'
             : 'Failed to load products'
         );
+        console.log("02TEST producrts=> ");
+
       }
     });
   }
@@ -119,7 +134,7 @@ export class HomeComponent implements OnInit {
   }
 
   isOwner(p: Product): boolean {
-    return p.ownerId === this.auth.user()?.userID;
+    return p.ownerId === this.auth.user()?.sub;
   }
 
   isAvailable(p: any): boolean {

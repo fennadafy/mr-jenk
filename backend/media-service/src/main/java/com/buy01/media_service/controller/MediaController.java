@@ -1,8 +1,10 @@
 package com.buy01.media_service.controller;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +28,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import com.buy01.media_service.dto.responseDTO.PrREsponse;
+import com.buy01.media_service.dto.responseDTO.StoredImage;
 
 @RestController
 @RequestMapping("/api/media/images")
@@ -70,5 +73,17 @@ public class MediaController {
         mediaService.deleteImages(prID, fileIds, auth.getName());
         APIResponse<Void> resp = new APIResponse<>("Images deleted successfully", null);
         return ResponseEntity.ok(resp);
+    }
+
+    @GetMapping("/{id}/content")
+    public ResponseEntity<byte[]> getImageContent(@PathVariable String id) {
+
+        StoredImage image = mediaService.getImageContent(id);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(image.contentType()))
+                .cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(image.bytes());
     }
 }

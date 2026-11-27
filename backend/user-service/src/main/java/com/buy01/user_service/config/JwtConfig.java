@@ -1,7 +1,6 @@
 package com.buy01.user_service.config;
 
 import java.nio.charset.StandardCharsets;
-
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
@@ -18,9 +17,6 @@ import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
 @Configuration
 public class JwtConfig {
-
-    @Value("${app.jwt.secret}")
-    String secret;
 
     @Bean
     public SecretKey jwtSecretKey(@Value("${app.jwt.secret}") String secret) {
@@ -49,6 +45,10 @@ public class JwtConfig {
 
     @Bean
     public JwtDecoder jwtDecoder(SecretKey key) {
-        return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
+        // decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+        //         new JwtTimestampValidator(Duration.ZERO), // no grace period
+        //         new JwtIssuerValidator("buy-01")));
+        return decoder;
     }
 }

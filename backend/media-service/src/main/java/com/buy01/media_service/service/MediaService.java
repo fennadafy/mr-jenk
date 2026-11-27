@@ -8,15 +8,19 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collector;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import java.util.UUID;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.buy01.media_service.repository.MediaRepository;
+import com.buy01.media_service.dto.responseDTO.AvatarResponse;
 import com.buy01.media_service.dto.responseDTO.MediaResponse;
 import lombok.RequiredArgsConstructor;
 
@@ -25,12 +29,16 @@ import com.buy01.media_service.exception.AppException;
 import com.buy01.media_service.mapper.MediaMapper;
 import com.buy01.media_service.model.Media;
 import com.buy01.media_service.dto.responseDTO.PrREsponse;
+import com.buy01.media_service.dto.responseDTO.StoredImage;
+
 import org.apache.tika.Tika;
 import com.buy01.media_service.constants.MediaConstants;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MediaService {
+
     private final MediaRepository mediaRepository;
     private final UserServiceClient userServiceClient;
     private final ProductServiceClient productServiceCLient;
@@ -59,13 +67,35 @@ public class MediaService {
         List<MediaResponse> mediaLIst = new ArrayList<>();
 
         for (MultipartFile f : files) {
-            String imagePath = storageSErvice.uploadIMage(f, prID);
+            String imagePath = storageSErvice.uploadIMage(f, "products/" + prID + "/" + UUID.randomUUID());
             Media savedMedia = mediaRepository.save(mediaMapper.toEntity(prID, imagePath, ownerID));
 
             mediaLIst.add(mediaMapper.toDTO(savedMedia));
         }
 
         return mediaLIst;
+    }
+
+    public AvatarResponse uploadAvatar(MultipartFile file, String ownerID) {
+        validateImg(file);                                          // checks image
+
+        Optional<Media> oldAvatar = mediaRepository.findByOwnerIdAndProductIdIsNull(ownerID);   // remember the old avatar
+
+        String imagePath = storageSErvice.uploadIMage(file, "avatars/" + ownerID + "/" + UUID.randomUUID());    // store the new file
+        Media saved = mediaRepository.save(mediaMapper.toEntity(null, imagePath, ownerID));  // and its record
+
+        oldAvatar.ifPresent(this::deleteOldAvatar);                            //  only now remove the old ones
+
+        return mediaMapper.toAvatarDTO(saved);
+    }
+
+    private void deleteOldAvatar(Media oldAvatar) {
+        try {
+            storageSErvice.deleteImage(oldAvatar.getImagePath());     // the file first
+            mediaRepository.delete(oldAvatar);                        // then the record
+        } catch (RuntimeException e) {
+            log.warn("Could not delete old avatar {}", oldAvatar.getId());   // the new avatar is already saved: not fatal
+        }
     }
 
     private void validateImg(MultipartFile file) {
@@ -107,6 +137,24 @@ public class MediaService {
         System.out.println("==============================[3] getImages started: " + images.size());
 
         return images;
+    }
+
+    public StoredImage getImageContent(String id) {
+
+        Media media = mediaRepository.findById(id)
+                .orElseThrow(()
+                        -> new AppException("Image not found", HttpStatus.NOT_FOUND));
+
+        StoredImage stored
+                = storageSErvice.downloadImage(media.getImagePath());
+
+        String detectedType = tika.detect(stored.bytes());
+
+        if (!MediaConstants.ALLOWED_IMAGE_TYPES.contains(detectedType)) {
+            throw new AppException("Invalid image", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+        }
+
+        return new StoredImage(stored.bytes(), detectedType);
     }
 
     public Map<String, List<MediaResponse>> getImagesByPrIds(List<String> prIds) {

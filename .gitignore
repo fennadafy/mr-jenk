@@ -8,6 +8,14 @@ target/
 certs/*                                   
 !certs/.gitkeep
 
+# SSL certificates and private keys
+certs/
+certs
 *.p12
-*.jks
 *.key
+*.crt
+*.srl
+
+# Environment variables
+.env
+

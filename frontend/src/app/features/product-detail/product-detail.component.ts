@@ -40,7 +40,7 @@ export class PrDetailComponent implements OnInit {
     }
 
     get currentUserId(): string | null {
-        return this.authService.user()?.userID ?? null;
+        return this.authService.user()?.sub ?? null;
     }
 
     get isOwner(): boolean {

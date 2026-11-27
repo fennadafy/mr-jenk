@@ -1,0 +1,42 @@
+@if (loading()) {
+  <p>Loading…</p>
+} @else if (user(); as u) {
+  <h1>My profile</h1>
+
+  <form [formGroup]="form" (ngSubmit)="saveName()" novalidate>
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" />
+      @if (form.controls.name.hasError('required')) { <mat-error>Name is required</mat-error> }
+      @else if (form.controls.name.hasError('maxlength')) { <mat-error>Name is too long</mat-error> }
+      @else if (form.controls.name.hasError('server')) { <mat-error>{{ form.controls.name.getError('server') }}</mat-error> }
+    </mat-form-field>
+
+    <p>Email: {{ u.email }}</p>
+    <p>Account type: {{ u.role }}</p>
+
+    <button mat-flat-button type="submit" [disabled]="saving() || form.pristine">Save</button>
+  </form>
+
+  @if (auth.role() === 'SELLER') {
+    <section>
+      <h2>Avatar</h2>
+
+      @if (avatarSrc(); as src) {
+        <img [src]="src" alt="Your avatar" width="96" height="96" />
+      } @else {
+        <p>No avatar yet.</p>
+      }
+
+      <input #fileInput type="file" accept="image/*" hidden (change)="onFileSelected($event)" />
+      <button mat-stroked-button type="button" (click)="fileInput.click()">Choose an image</button>
+
+      @if (selectedFile()) {
+        <button mat-flat-button type="button" (click)="uploadAvatar()" [disabled]="uploading()">
+          {{ uploading() ? 'Uploading…' : 'Upload' }}
+        </button>
+      }
+      <p class="hint">An image of at most 2 MB.</p>
+    </section>
+  }
+}
