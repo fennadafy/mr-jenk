@@ -1,7 +1,5 @@
 import { Component, inject, signal, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AuthService } from '../../core/auth/auth.service';
-import { UserService, UserResponse } from '../../core/user/user.service';
 
 import { ProductService } from '../../core/product/product.service';
 import { FeedResponse, Product } from '../../core/product/product.model';
@@ -15,11 +13,10 @@ import { environment } from '../../../environment/environment';
 })
 
 export class HomeComponent implements OnInit {
-  auth = inject(AuthService);
-  private userService = inject(UserService);
+ 
   private productService = inject(ProductService);
 
-  profile = signal<UserResponse | null>(null);
+ 
   profileError = signal<string | null>(null);
 
   feed = signal<FeedResponse<Product> | null>(null);
@@ -30,25 +27,11 @@ export class HomeComponent implements OnInit {
   private readonly size = 100;
 
   ngOnInit(): void {
-    this.loadProfile();
+ 
     this.loadPRoducts();
   }
 
-  private loadProfile() {
-    const userId = this.auth.user()?.userID;
-    if (!userId) {
-      this.profileError.set('No user id in token');
-      return;
-    }
-    this.userService.getById(userId).subscribe({
-      next: user => this.profile.set(user),
-      error: err => this.profileError.set(
-        err.status === 404 ? 'User not found'
-          : err.status === 401 ? 'Session expired — please log in again'
-            : 'Failed to load profile'
-      )
-    });
-  }
+ 
 
   private loadPRoducts() {
     this.productsLoading.set(true);
@@ -89,7 +72,5 @@ export class HomeComponent implements OnInit {
     return `${environment.mediaUrl}/${path.replace(/^\/+/, '')}`;
   }
 
-  isOwner(p: Product): boolean {
-    return p.ownerId === this.auth.user()?.userID;
-  }
+
 }

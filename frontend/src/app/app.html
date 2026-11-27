@@ -1,1 +1,19 @@
+<nav>
+  @if (auth.isLoggedIn()) {
+    <a mat-button routerLink="/profile">
+      {{ auth.payload()?.email }}
+    </a>
+
+    @if (auth.role() === 'SELLER') {
+      <a mat-button routerLink="/seller/products/new">
+        My products
+      </a>
+    }
+
+    <button mat-button (click)="auth.logout()">
+      Log out
+    </button>
+  }
+</nav>
+
 <router-outlet />

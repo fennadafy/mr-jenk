@@ -1,12 +1,11 @@
 <h2>Products</h2>
 
-@if (profile(); as p) {
+<!-- @if (profile(); as p) {
 <p>Logged in as: {{ p.name }} ({{ p.role }})</p>
 } @else if (profileError()) {
 <p style="color:red">{{ profileError() }}</p>
-}
+} -->
 
-<button (click)="auth.logout()">Logout</button>
 
 <hr>
 
@@ -34,9 +33,6 @@
             <img [src]="imageUrl(m.imagePath)" width="60" alt="" />
             }
         </div>
-        }
-        @if (isOwner(p)) {
-        <span style="color:green"> (your product)</span>
         }
     </li>
     }

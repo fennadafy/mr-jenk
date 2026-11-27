@@ -1,19 +1,25 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { catchError, throwError } from 'rxjs';
+import { AuthService } from '../auth/auth.service';
+import { NotificationService } from '../notification/notification.service';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
-    const snack = inject(MatSnackBar);
-
+    const auth = inject(AuthService);
+    const notify = inject(NotificationService);
     return next(req).pipe(
         catchError((err: HttpErrorResponse) => {
-            if (err.status === 401) {
-                snack.open('Token missing or expired — paste a fresh one in localStorage', 'Close', { duration: 6000 });
-            } else {
-                const msg = err.error?.message ?? err.message ?? 'Unexpected error';
-                snack.open(msg, 'Close', { duration: 4000 });
+            const isAuthCall = req.url.includes('/api/auth/');
+
+            if (err.status === 0) {
+                notify.error('Server unreachable. Check your connection and try again.');
+            } else if (err.status === 401 && !isAuthCall) {
+                auth.logout();                                   // clears the token and goes to /login
+                notify.error('Your session has expired. Please sign in again.');
+            } else if (err.status === 403) {
+                notify.error('You do not have permission to do this.');
             }
+            // everything else (400, 404, 409, 429, 5xx): the component decides what to show
             return throwError(() => err);
         })
     );

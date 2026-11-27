@@ -1,49 +1,79 @@
-import { Injectable, signal, computed } from '@angular/core';
+// core/auth/auth.service.ts
 import { HttpClient } from '@angular/common/http';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs';
-import { jwtDecode } from 'jwt-decode';
+import { Observable, map, tap } from 'rxjs';
 import { environment } from '../../../environment/environment';
-import { AuthResponse, DecodedUser } from './auth.model';
+import { User } from '../user/user.model';
+import { LoginRequest, LoginResponse, RegisterRequest } from './auth.models';
 
-const TOKEN_KEY = 'auth_token';
+const TOKEN_KEY = 'buy01_token';
+
+// tells TypeScript what shape of data your code expects after decoding the token.
+interface JwtPayload { sub: string; role: string; email: string; exp: number; }
 
 @Injectable({ providedIn: 'root' })
+//manage the user's authentication state on the frontend.
+// Angular creates the service
 export class AuthService {
-    private readonly _token = signal<string | null>(localStorage.getItem(TOKEN_KEY));
-    private readonly _user = signal<DecodedUser | null>(this.decode(this._token()));
+    private http = inject(HttpClient);
+    private router = inject(Router);
+
+    //It is the single source of truth
+    private readonly _token = signal<string | null>(this.readStoredToken());
 
     readonly token = this._token.asReadonly();
-    readonly user = this._user.asReadonly();
 
-    readonly isAuthenticated = computed(() => {
-        const u = this._user();
-        return !!u && (!u.exp || u.exp * 1000 > Date.now());
-    });
+    //The decoded token. It is null if the token is missing, broken or expired.
+    readonly payload = computed(() => this.decode(this._token()));
+    readonly isLoggedIn = computed(() => this.payload() !== null);
+    // 'SELLER', 'CLIENT' or 'ADMIN' (the ROLE_ prefix is removed), or null. 
+    readonly role = computed(() => this.payload()?.role.replace('ROLE_', '') ?? null);
 
-    constructor(private http: HttpClient, private router: Router) { }
-
-    login(email: string, password: string) {
-        return this.http.post<AuthResponse>(
-            `${environment.apiUrl}/user-service/auth/login`, { email, password }
-        ).pipe(
-            tap(res => {
-                localStorage.setItem(TOKEN_KEY, res.token);
-                this._token.set(res.token);
-                this._user.set(this.decode(res.token));
-            })
+    //send credentials(LoginRequest), receive && save the JWT
+    login(request: LoginRequest): Observable<void> {
+        return this.http.post<LoginResponse>(`${environment.apiUrl}/api/auth/login`, request).pipe(
+            tap(response => this.setToken(response.token)),
+            map(() => undefined),
         );
     }
 
-    logout() {
-        localStorage.removeItem(TOKEN_KEY);
-        this._token.set(null);
-        this._user.set(null);
-        this.router.navigate(['/login']);
+    register(request: RegisterRequest): Observable<User> {
+        return this.http.post<User>(`${environment.apiUrl}/api/auth/signup`, request);
+    }
+    //Clear the token and go to /login
+    logout(): void {
+        this.setToken(null);
+        this.router.navigateByUrl('/login');
+    }
+    //save the JWT in localStorage
+    private setToken(token: string | null): void {
+        this._token.set(token);
+        try {
+            if (token) localStorage.setItem(TOKEN_KEY, token);
+            else localStorage.removeItem(TOKEN_KEY);
+        } catch { /* storage can be blocked: the app still works for this session */ }
     }
 
-    private decode(token: string | null): DecodedUser | null {
+    private readStoredToken(): string | null {
+        try {
+            const token = localStorage.getItem(TOKEN_KEY);
+            if (token && this.decode(token)) return token;
+            console.log("lll");
+            localStorage.removeItem(TOKEN_KEY);          // expired or broken: forget it
+            this.router.navigateByUrl('/login');
+        } catch {}
+        return null;
+    }
+
+    private decode(token: string | null): JwtPayload | null {
         if (!token) return null;
-        try { return jwtDecode<DecodedUser>(token); } catch { return null; }
+        try {
+            const body = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+            const payload = JSON.parse(atob(body)) as JwtPayload;
+            return payload.exp * 1000 > Date.now() ? payload : null;
+        } catch {
+            return null;
+        }
     }
 }
