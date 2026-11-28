@@ -7,7 +7,7 @@ import { ApiResponse, FeedResponse, Product, NewProduct, UpdatePrDTO } from './p
 @Injectable({ providedIn: 'root' })
 export class ProductService {
     private http = inject(HttpClient);
-    private readonly base = `${environment.apiUrl}/product-service/api/miapp/products`;
+    private readonly base = `${environment.apiUrl}/api/miapp/products`;
     // openPrForm = signal(false);
 
     list(page = 0, size = 10): Observable<FeedResponse<Product>> {

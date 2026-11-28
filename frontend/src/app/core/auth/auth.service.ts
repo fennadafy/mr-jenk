@@ -71,8 +71,7 @@ export class AuthService {
         return null;
     }
 
-    private readonly _user = signal<JwtPayload | null>(this.decode(this._token()));
-    readonly user = this._user.asReadonly();
+    readonly user = this.payload;
 
     private decode(token: string | null): JwtPayload | null {
         if (!token) return null;
