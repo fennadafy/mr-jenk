@@ -9,6 +9,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -47,7 +48,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> notFound(UserNotFoundException e, HttpServletRequest req) {
         return build(HttpStatus.NOT_FOUND, e.getMessage(), req, null);
     }
-    
+
     // ------------------------ media ------------------------
     @ExceptionHandler(InvalidAvatarException.class)
     public ResponseEntity<ApiError> invalidAvatar(InvalidAvatarException e, HttpServletRequest req) {
@@ -65,6 +66,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> tooLarge(MaxUploadSizeExceededException e, HttpServletRequest req) {
         return ResponseEntity.badRequest()
                 .body(ApiError.of(HttpStatus.BAD_REQUEST, "The file exceeds the 2 MB limit", req.getRequestURI(), null));
+    }
+
+    // database availability 
+    @ExceptionHandler(DataAccessResourceFailureException.class)
+    public ResponseEntity<ApiError> databaseUnavailable(DataAccessResourceFailureException e, HttpServletRequest req) {
+        return build(HttpStatus.SERVICE_UNAVAILABLE, "Database is temporarily unavailable. Please try again later.", req, null);
     }
 
     // validation: with "fields"

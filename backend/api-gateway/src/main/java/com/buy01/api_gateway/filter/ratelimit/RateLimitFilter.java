@@ -5,6 +5,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.core.Ordered;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -20,7 +21,7 @@ import com.buy01.api_gateway.dto.ApiError;
 import reactor.core.publisher.Mono;
 
 @Component
-public class RateLimitFilter implements GlobalFilter {
+public class RateLimitFilter implements GlobalFilter , Ordered{
 
     private final RateLimitConfig rateLimitConfig;
 
@@ -86,4 +87,5 @@ public class RateLimitFilter implements GlobalFilter {
                 HttpStatus.TOO_MANY_REQUESTS,
                 "Too many requests, try again later");
     }
+    @Override public int getOrder() { return Ordered.HIGHEST_PRECEDENCE; }
 }

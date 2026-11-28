@@ -165,6 +165,7 @@ services:
     ports:
       - "6061:6061"
     environment:
+      <<: *truststore-env
       MEDIA_SERVICE_PORT: 6061
       MEDIA_DB_USER: ${MEDIA_DB_USER}
       MEDIA_DB_PASSWORD: ${MEDIA_DB_PASSWORD}

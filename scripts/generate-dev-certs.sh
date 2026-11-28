@@ -151,10 +151,24 @@ EOF
         -out "$KEYSTORE" \
         -passout "env:$PASSWORD_VAR"
 
-    # Verify certificate signature.
-    openssl verify \
-        -CAfile "$CERT_DIR/ca.crt" \
-        "$CERT"
+    # The CA and first leaf certificate can be generated in the same second.
+    # In that case the leaf's notBefore may precede the CA's by one second.
+    # Retry briefly so OpenSSL verifies once both certificates are valid.
+    local attempt
+    for attempt in 1 2 3 4 5; do
+        if openssl verify -CAfile "$CERT_DIR/ca.crt" "$CERT" >/dev/null 2>&1; then
+            echo "$CERT: OK"
+            break
+        fi
+
+        if [ "$attempt" -eq 5 ]; then
+            echo "ERROR: Certificate verification failed for $CERT. Check system time and certificate dates." >&2
+            openssl verify -CAfile "$CERT_DIR/ca.crt" "$CERT" >&2 || true
+            return 1
+        fi
+
+        sleep 1
+    done
 
     chmod 644 "$KEYSTORE"
 
@@ -195,24 +209,24 @@ echo "Creating shared Buy01 truststore..."
 TRUSTSTORE="$CERT_DIR/buy01-truststore.p12"
 
 if [ -f "$TRUSTSTORE" ]; then
-
-    echo "Truststore already exists. Reusing it."
-
-else
-
-    keytool -importcert \
+    keytool -delete \
         -alias buy01-dev-ca \
-        -file "$CERT_DIR/ca.crt" \
         -keystore "$TRUSTSTORE" \
         -storetype PKCS12 \
-        -storepass "$TRUSTSTORE_PASSWORD" \
-        -noprompt
-
-    chmod 644 "$TRUSTSTORE"
-
-    echo "Truststore created successfully."
-
+        -storepass "$TRUSTSTORE_PASSWORD"
 fi
+
+keytool -importcert \
+    -alias buy01-dev-ca \
+    -file "$CERT_DIR/ca.crt" \
+    -keystore "$TRUSTSTORE" \
+    -storetype PKCS12 \
+    -storepass "$TRUSTSTORE_PASSWORD" \
+    -noprompt
+
+chmod 644 "$TRUSTSTORE"
+
+echo "Truststore created or refreshed successfully."
 
 # ------------------------------------------
 # 7. Finish

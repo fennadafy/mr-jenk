@@ -1,9 +1,11 @@
 package com.buy01.user_service.client;
 
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.MediaType;
+import org.slf4j.Logger;
 import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -21,6 +23,8 @@ public class MediaClient {
     // This is the HTTP client responsible for sending requests to Media Service
     private final RestClient restClient;
     private final String uploadPath;
+    private static final Logger log = LoggerFactory.getLogger(MediaClient.class);
+
 
     public MediaClient(@LoadBalanced RestClient.Builder builder,
             // 	Which service?
@@ -45,7 +49,7 @@ public class MediaClient {
             public String getFilename() {
                 return "avatar";
             }   // a fixed name: never trust the client's file name
-        }).contentType(MediaType.parseMediaType(contentType));
+        });
 
         // send it, with the same token
         MediaResponse response;
@@ -61,38 +65,16 @@ public class MediaClient {
                     .retrieve()
                     .body(MediaResponse.class);
 
-        } catch (RestClientResponseException e) {              // media answered with an error status
+        } catch (RestClientResponseException e) {
             int status = e.getStatusCode().value();
-            if (status == 400) {
-                throw new InvalidAvatarException(
-                        "Invalid image. Please check that the file is a valid image."
-                );
-            }
-
-            if (status == 413) {
-                throw new InvalidAvatarException(
-                        "Image is too large. Maximum allowed size is 2 MB."
-                );
-            }
-
-            if (status == 415) {
-                throw new InvalidAvatarException(
-                        "Unsupported image type. Allowed types: JPEG, PNG, GIF, WebP, BMP."
-                );
+            log.warn("media-service answered {} to the avatar upload", status);
+            if (status == 400 || status == 413 || status == 415 || status == 422) {
+                throw new InvalidAvatarException("The image was rejected: use a JPEG, PNG, GIF, WebP or BMP image of at most 2 MB");
             }
             throw new MediaServiceException("The image service failed");
-
-        } catch (RestClientException e) {
-            // Connection or communication failure
-            System.err.println("Media Service connection/client error:");
-            e.printStackTrace();
-
+        } catch (RestClientException | IllegalStateException e) {       // down, timeout, TLS, no instance, bad body
+            log.warn("media-service call failed: {}", e.toString());
             throw new MediaServiceException("The image service is unavailable");
-
-        } catch (IllegalStateException e) {
-            e.printStackTrace();
-
-            throw new MediaServiceException("The image service returned an invalid response");
         }
 
         // read the url
