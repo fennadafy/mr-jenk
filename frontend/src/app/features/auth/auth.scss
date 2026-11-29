@@ -1,0 +1,319 @@
+:host { display: block; }
+:host *, :host *::before, :host *::after { box-sizing: border-box; }
+
+.auth-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    color: var(--primary);
+    background: var(--background);
+}
+
+.auth-main { display: grid; place-items: center; min-height: 0; padding: 32px 6%; }
+
+.auth-card {
+    width: min(100%, 440px);
+    animation: card-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes card-in { from { opacity: 0; transform: translateY(18px); } }
+
+.auth-head {
+    margin-bottom: 26px;
+
+    h1 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 40px;
+        font-weight: 700;
+        letter-spacing: -0.8px;
+    }
+
+    p { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+// ---------- alert (login) ----------
+.alert {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding: 14px 16px;
+    color: var(--out);
+    background: var(--out-bg);
+    border: 1px solid #f0cfcb;
+    border-radius: 16px;
+    animation: shake 0.45s ease;
+
+    app-icon { margin-top: 2px; font-size: 18px; flex: none; }
+    strong { display: block; font-size: 13px; }
+    span { font-size: 12px; }
+}
+@keyframes shake {
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(2px); }
+}
+
+// ---------- fields ----------
+.field { margin-bottom: 18px; }
+
+.field label {
+    display: block;
+    margin: 0 0 8px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+}
+
+.control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 54px;
+    padding: 0 18px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+
+    &:hover { border-color: #d8cabb; }
+
+    &:focus-within {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 4px rgba(149, 12, 12, 0.1);
+    }
+
+    &.invalid {
+        border-color: #c94a42;
+        background: #fdf6f5;
+        box-shadow: 0 0 0 4px rgba(201, 74, 66, 0.1);
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        font: inherit;
+        font-size: 14px;
+        color: var(--primary);
+        background: transparent;
+        border: 0;
+        outline: none;
+
+        &::placeholder { color: #b8ada3; }
+
+        &:-webkit-autofill {
+            -webkit-box-shadow: 0 0 0 40px #fff inset;
+            -webkit-text-fill-color: var(--primary);
+        }
+    }
+}
+
+.field-icon { flex: none; font-size: 18px; color: var(--muted); transition: color 0.2s ease; }
+.control:focus-within .field-icon { color: var(--brand); }
+
+.toggle {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    margin-right: -8px;
+    padding: 0;
+    font-size: 18px;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+
+    &:hover { color: var(--brand); background: #faf6f0; }
+}
+
+.field-error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 4px 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #c94a42;
+
+    app-icon { font-size: 14px; flex: none; }
+    a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+}
+
+// ---------- role cards (register) ----------
+.roles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 0 0 24px;
+    padding: 0;
+    border: 0;
+}
+
+.role {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+
+    input { position: absolute; opacity: 0; pointer-events: none; }
+
+    &:hover { border-color: #d8cabb; }
+
+    &.selected {
+        border-color: var(--primary);
+        box-shadow: 5px 5px 0 rgba(149, 12, 12, 0.22);
+        transform: translate(-2px, -2px);
+    }
+
+    &:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 3px; }
+}
+
+.role-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin-bottom: 10px;
+    font-size: 19px;
+    border-radius: 12px;
+
+    &.shop { color: var(--ok); background: var(--ok-bg); }
+    &.sell { color: var(--brand); background: #f3d9d4; }
+}
+
+.role-title { font-size: 14px; font-weight: 700; }
+.role-text { font-size: 12px; line-height: 1.45; color: var(--muted); }
+
+.role-check {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    font-size: 13px;
+    color: #fff;
+    background: var(--ok);
+    border-radius: 50%;
+    transform: scale(0);
+    transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.role.selected .role-check { transform: scale(1); }
+
+// ---------- password strength ----------
+.meter {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 10px 4px 0;
+
+    span {
+        height: 4px;
+        background: var(--border);
+        border-radius: 99px;
+        transition: background 0.3s ease;
+    }
+
+    &[data-level='1'] span.on { background: #c94a42; }
+    &[data-level='2'] span.on { background: var(--gold); }
+    &[data-level='3'] span.on,
+    &[data-level='4'] span.on { background: var(--ok); }
+}
+
+.meter-text { margin: 8px 4px 0; font-size: 12px; color: var(--muted); }
+
+// ---------- submit and switch link ----------
+.btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 54px;
+    margin-top: 10px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    color: #fff;
+    background: var(--brand);
+    border: 1px solid var(--brand);
+    border-radius: 999px;
+    box-shadow: 0 10px 24px rgba(149, 12, 12, 0.22);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+
+    app-icon { font-size: 17px; transition: transform 0.2s ease; }
+
+    &:hover:not(:disabled) { background: var(--brand-dark); transform: translateY(-1px); }
+    &:hover:not(:disabled) app-icon { transform: translateX(4px); }
+    &:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; }
+}
+
+.switch { margin: 22px 0 0; font-size: 14px; text-align: center; color: var(--muted); }
+
+.switch a {
+    font-weight: 700;
+    color: var(--primary);
+    text-decoration: none;
+    border-bottom: 2px solid var(--brand);
+}
+
+button:focus-visible, a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+
+@media (max-width: 900px) {
+    .auth-page { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    .auth-main { place-items: center; padding: 12px 20px; }
+    .auth-card { width: min(100%, 440px); }
+    .auth-head { margin-bottom: 14px; }
+    .auth-head h1 { font-size: 30px; }
+    .field { margin-bottom: 10px; }
+    .field label { margin-bottom: 5px; }
+    .control { height: 46px; }
+    .roles { gap: 10px; margin-bottom: 12px; }
+    .role { gap: 3px; padding: 10px; }
+    .role-icon { width: 30px; height: 30px; margin-bottom: 4px; font-size: 16px; }
+    .btn-primary { height: 48px; margin-top: 6px; }
+    .switch { margin-top: 12px; }
+}
+@media (max-width: 420px) {
+    .roles { grid-template-columns: 1fr 1fr; }
+    .role-text { font-size: 11px; }
+}
+@media (max-height: 700px) {
+    .auth-head h1 { font-size: 28px; }
+    .auth-head p { margin-top: 4px; }
+    .roles { margin-bottom: 8px; }
+    .role { padding: 8px; }
+    .role-icon { width: 26px; height: 26px; margin-bottom: 2px; }
+    .field { margin-bottom: 7px; }
+    .control { height: 42px; }
+    .meter { margin-top: 6px; }
+    .meter-text { margin-top: 4px; }
+    .switch { margin-top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+}

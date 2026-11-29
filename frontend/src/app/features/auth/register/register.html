@@ -1,44 +1,98 @@
-<!-- features/auth/register/register.html -->
-<h1>Create an account</h1>
+<main class="auth-page">
+  <app-auth-aside
+    line1="Shop it,"
+    prefix="or "
+    accent="sell it"
+    suffix="."
+    description="Clients browse the catalog. Sellers create products and upload images. You choose your role now." />
 
-<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-  <mat-form-field appearance="outline">
-    <mat-label>Name</mat-label>
-    <input matInput formControlName="name" autocomplete="name" />
-    @if (form.controls.name.hasError('required')) { <mat-error>Name is required</mat-error> }
-    @else if (form.controls.name.hasError('maxlength')) { <mat-error>Name is too long</mat-error> }
-    @else if (form.controls.name.hasError('server')) { <mat-error>{{ form.controls.name.getError('server') }}</mat-error> }
-  </mat-form-field>
+  <section class="auth-main">
+    <div class="auth-card">
+      <header class="auth-head">
+        <h1>Create account</h1>
+        <p>It takes less than a minute.</p>
+      </header>
 
-  <mat-form-field appearance="outline">
-    <mat-label>Email</mat-label>
-    <input matInput type="email" formControlName="email" autocomplete="email" />
-    @if (form.controls.email.hasError('required')) { <mat-error>Email is required</mat-error> }
-    @else if (form.controls.email.hasError('email')) { <mat-error>Enter a valid email address</mat-error> }
-    @else if (form.controls.email.hasError('server')) { <mat-error>{{ form.controls.email.getError('server') }}</mat-error> }
-  </mat-form-field>
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
 
-  <mat-form-field appearance="outline">
-    <mat-label>Password</mat-label>
-    <input matInput type="password" formControlName="password" autocomplete="new-password" />
-    @if (form.controls.password.hasError('required')) { <mat-error>Password is required</mat-error> }
-    @else if (form.controls.password.hasError('minlength')) { <mat-error>At least 8 characters</mat-error> }
-    @else if (form.controls.password.hasError('maxlength')) { <mat-error>At most 72 characters</mat-error> }
-    @else if (form.controls.password.hasError('server')) { <mat-error>{{ form.controls.password.getError('server') }}</mat-error> }
-  </mat-form-field>
+        <fieldset class="roles">
+          <legend class="sr-only">Account type</legend>
 
-  <mat-radio-group formControlName="role" aria-label="Account type">
-    <mat-radio-button value="CLIENT">Client: I want to buy</mat-radio-button>
-    <mat-radio-button value="SELLER">Seller: I want to sell</mat-radio-button>
-  </mat-radio-group>
+          <label class="role" [class.selected]="form.controls.role.value === 'CLIENT'">
+            <input type="radio" formControlName="role" value="CLIENT" />
+            <span class="role-icon shop"><app-icon name="bag" /></span>
+            <span class="role-title">I want to shop</span>
+            <span class="role-text">Client: browse and discover products</span>
+            <span class="role-check"><app-icon name="check" /></span>
+          </label>
 
-  @if (serverError(); as message) {
-    <p class="form-error" role="alert">{{ message }}</p>
-  }
+          <label class="role" [class.selected]="form.controls.role.value === 'SELLER'">
+            <input type="radio" formControlName="role" value="SELLER" />
+            <span class="role-icon sell"><app-icon name="store" /></span>
+            <span class="role-title">I want to sell</span>
+            <span class="role-text">Seller: manage products and images</span>
+            <span class="role-check"><app-icon name="check" /></span>
+          </label>
+        </fieldset>
 
-  <button mat-flat-button type="submit" [disabled]="loading()">
-    {{ loading() ? 'Creating…' : 'Create account' }}
-  </button>
+        <div class="field">
+          <label for="name">Full name</label>
+          <div class="control" [class.invalid]="invalid('name')">
+            <app-icon name="user" class="field-icon" />
+            <input id="name" type="text" formControlName="name" autocomplete="name" placeholder="Your name" />
+          </div>
+          @if (error('name'); as message) {
+            <p class="field-error" role="alert"><app-icon name="alert" /> {{ message }}</p>
+          }
+        </div>
 
-  <p>Already registered? <a routerLink="/login">Sign in</a></p>
-</form>
+        <div class="field">
+          <label for="email">Email</label>
+          <div class="control" [class.invalid]="invalid('email')">
+            <app-icon name="at" class="field-icon" />
+            <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com" />
+          </div>
+          @if (form.controls.email.hasError('taken')) {
+            <p class="field-error" role="alert">
+              <app-icon name="alert" /> This email is already registered. <a routerLink="/login">Sign in?</a>
+            </p>
+          } @else if (error('email'); as message) {
+            <p class="field-error" role="alert"><app-icon name="alert" /> {{ message }}</p>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="control" [class.invalid]="invalid('password')">
+            <app-icon name="lock" class="field-icon" />
+            <input id="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+                   autocomplete="new-password" placeholder="At least 8 characters" />
+            <button class="toggle" type="button" (click)="showPassword.set(!showPassword())"
+                    [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                    [attr.aria-pressed]="showPassword()">
+              <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" />
+            </button>
+          </div>
+          @if (error('password'); as message) {
+            <p class="field-error" role="alert"><app-icon name="alert" /> {{ message }}</p>
+          }
+          <div class="meter" [attr.data-level]="strength().level" aria-hidden="true">
+            @for (i of [0, 1, 2, 3]; track i) { <span [class.on]="i < strength().level"></span> }
+          </div>
+          <p class="meter-text">{{ strength().label }}</p>
+        </div>
+
+        @if (serverError(); as message) {
+          <p class="field-error" role="alert"><app-icon name="alert" /> {{ message }}</p>
+        }
+
+        <button class="btn-primary" type="submit" [disabled]="loading()">
+          {{ loading() ? 'Creating…' : (form.controls.role.value === 'SELLER' ? 'Create seller account' : 'Create client account') }}
+          @if (!loading()) { <app-icon name="arrow" /> }
+        </button>
+      </form>
+
+      <p class="switch">Already a member? <a routerLink="/login">Sign in</a></p>
+    </div>
+  </section>
+</main>

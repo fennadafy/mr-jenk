@@ -5,7 +5,6 @@ import { NotificationService } from '../notification/notification.service';
 import { AuthService } from './auth.service';
 
 export const roleGuard: CanActivateFn = route => {
-    console.log("route", route);
   const auth = inject(AuthService);
   const router = inject(Router);
   const required = route.data['role'] as string | undefined;

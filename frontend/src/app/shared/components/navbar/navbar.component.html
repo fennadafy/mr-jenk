@@ -33,11 +33,11 @@
 
     <!-- RIGHT -->
     <div class="navbar-right">
-        <button mat-icon-button aria-label="Search">
+        <!-- <button mat-icon-button aria-label="Search">
             <mat-icon>search</mat-icon>
-        </button>
+        </button> -->
 
-        <button mat-icon-button aria-label="Profile">
+        <button mat-icon-button aria-label="Profile" routerLink="/profile">
             <mat-icon>person</mat-icon>
         </button>
     </div>
@@ -65,9 +65,11 @@
 
     <nav class="menu-links">
         <a routerLink="/" (click)="closeMenu()">Home</a>
-        <a>Collection</a>
-        <a>New Product</a>
-        <a>Profile</a>
+        <a routerLink="/home" (click)="closeMenu()">Collection</a>
+        @if (auth.role() === 'SELLER') {
+        <a routerLink="/home/new-product" (click)="closeMenu()">New product</a>
+        }
+        <a routerLink="/profile" (click)="closeMenu()">Profile</a>
     </nav>
 
     <div class="menu-footer">

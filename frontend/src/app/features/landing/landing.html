@@ -1,0 +1,169 @@
+<header class="nav" [class.scrolled]="scrolled()">
+  <a class="logo" routerLink="/" aria-label="buy•01 home">buy<span class="dot">•</span>01</a>
+
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#how" (click)="scrollTo('how', $event)">How it works</a>
+    <a href="#audience" (click)="scrollTo('audience', $event)">Shop or sell</a>
+    <a href="#trust" (click)="scrollTo('trust', $event)">Why buy•01</a>
+  </nav>
+
+  <div class="nav-actions">
+    @if (auth.isLoggedIn()) {
+    <a class="link" routerLink="/profile">Profile</a>
+    <a class="btn btn-primary" routerLink="/home">Browse products <app-icon name="arrow" /></a>
+    } @else {
+    <a class="link" routerLink="/login">Sign in</a>
+    <a class="btn btn-primary" routerLink="/register">Register</a>
+    }
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow hero-in">Independent sellers · Real products</p>
+      <h1 id="hero-title" class="hero-in" style="--d: 100ms">Good things,<br />sold by <em>real people</em>.</h1>
+      <p class="lede hero-in" style="--d: 220ms">
+        Browse unique products from independent sellers, or open your own shop in minutes.
+      </p>
+      <div class="hero-cta hero-in" style="--d: 340ms">
+        @if (auth.isLoggedIn()) {
+        <a class="btn btn-primary btn-lg" routerLink="/home">Browse products <app-icon name="arrow" /></a>
+        } @else {
+        <a class="btn btn-primary btn-lg" routerLink="/register">Create an account <app-icon name="arrow" /></a>
+        <a class="btn btn-ghost btn-lg" routerLink="/login">Browse products</a>
+        }
+      </div>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <span class="tile t1">🎧</span>
+      <span class="tile t2">🪴</span>
+      <span class="tile t3">👟</span>
+      <span class="tile t4">📷</span>
+      <span class="tile t5">🕯️</span>
+    </div>
+
+    <a class="scroll-hint" href="#how" (click)="scrollTo('how', $event)" aria-label="Scroll down">
+      <span class="mouse"><span class="wheel"></span></span>
+    </a>
+  </section>
+
+  <!-- RIBBON -->
+  <div class="ribbon" aria-hidden="true">
+    <div class="ribbon-track">
+      @for (copy of [0, 1]; track copy) {
+      @for (word of ribbon; track word) { <span>{{ word }}</span> }
+      }
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="section">
+    <div class="section-head" appReveal>
+      <p class="eyebrow dark">How it works</p>
+      <h2>Up and running in three steps</h2>
+      <p>No complicated setup. Choose a role and you're in.</p>
+    </div>
+
+    <div class="steps">
+      @for (step of steps; track step.n; let i = $index) {
+      <article class="step" [appReveal]="i * 120">
+        <span class="step-n">{{ step.n }}</span>
+        <span class="emoji" aria-hidden="true">{{ step.icon }}</span>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.text }}</p>
+      </article>
+      }
+    </div>
+  </section>
+
+  <!-- SHOP OR SELL -->
+  <section id="audience" class="section section-alt">
+    <div class="section-head" appReveal>
+      <p class="eyebrow dark">One platform, two roles</p>
+      <h2>Shop it, or sell it</h2>
+      <p>Clients browse the catalog. Sellers create products and upload images.</p>
+    </div>
+
+    <div class="audience">
+      <article class="aud aud-shop" appReveal>
+        <span class="aud-tag">For shoppers</span>
+        <h3>Find something you'll love</h3>
+        <ul>
+          @for (point of shopperPoints; track point) {
+          <li><span class="tick"><app-icon name="check" /></span>{{ point }}</li>
+          }
+        </ul>
+        @if (auth.isLoggedIn()) {
+        <a class="btn btn-primary" routerLink="/home">Browse products <app-icon name="arrow" /></a>
+        } @else {
+        <a class="btn btn-primary" routerLink="/register">Start shopping <app-icon name="arrow" /></a>
+        }
+      </article>
+
+      <article class="aud aud-sell" [appReveal]="140">
+        <span class="aud-tag">For sellers</span>
+        <h3>Open your shop in minutes</h3>
+        <ul>
+          @for (point of sellerPoints; track point) {
+          <li><span class="tick"><app-icon name="check" /></span>{{ point }}</li>
+          }
+        </ul>
+        @if (auth.isLoggedIn()) {
+        <a class="btn btn-light" routerLink="/profile">Go to my profile <app-icon name="arrow" /></a>
+        } @else {
+        <a class="btn btn-light" routerLink="/register">Open your shop <app-icon name="arrow" /></a>
+        }
+      </article>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <section id="trust" class="section">
+    <div class="section-head" appReveal>
+      <p class="eyebrow dark">Why buy•01</p>
+      <h2>Built to be trusted</h2>
+      <p>Your account and your products are protected from the first click.</p>
+    </div>
+
+    <div class="trust">
+      @for (item of trust; track item.title; let i = $index) {
+      <article class="trust-card" [appReveal]="i * 100">
+        <span class="emoji" aria-hidden="true">{{ item.icon }}</span>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.text }}</p>
+      </article>
+      }
+    </div>
+  </section>
+
+  <!-- CALL TO ACTION -->
+  <section class="cta" appReveal>
+    <h2>Ready when you are.</h2>
+    <p>Join as a shopper or open your own shop today.</p>
+    <div class="cta-buttons">
+      @if (auth.isLoggedIn()) {
+      <a class="btn btn-light btn-lg" routerLink="/home">Keep exploring <app-icon name="arrow" /></a>
+      } @else {
+      <a class="btn btn-light btn-lg" routerLink="/register">Create an account <app-icon name="arrow" /></a>
+      <a class="btn btn-ghost btn-lg" routerLink="/login">Sign in</a>
+      }
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>© {{ year }} buy•01</span>
+  <span>
+    <a href="#how" (click)="scrollTo('how', $event)">How it works</a> ·
+    @if (auth.isLoggedIn()) { <a routerLink="/home">Products</a> } @else { <a routerLink="/login">Sign in</a> }
+  </span>
+  <span>
+    Developed with ♡ by
+    <a href="https://github.com/fennadafy" target="_blank">fennadafy</a>
+    &
+    <a href="https://github.com/EmanZHD" target="_blank">izahid</a>
+  </span>
+</footer>

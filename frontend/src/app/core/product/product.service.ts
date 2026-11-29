@@ -12,8 +12,6 @@ export class ProductService {
 
     list(page = 0, size = 10): Observable<FeedResponse<Product>> {
         const params = new HttpParams().set('page', page).set('size', size);
-        console.log("START HERE => ", params);
-
         return this.http
             .get<ApiResponse<FeedResponse<Product>>>(this.base, { params })
             .pipe(map(res => res.data));

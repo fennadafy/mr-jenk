@@ -64,9 +64,7 @@ export class AuthService {
         try {
             const token = localStorage.getItem(TOKEN_KEY);
             if (token && this.decode(token)) return token;
-            console.log("lll");
             localStorage.removeItem(TOKEN_KEY);          // expired or broken: forget it
-            this.router.navigateByUrl('/login');
         } catch { }
         return null;
     }
