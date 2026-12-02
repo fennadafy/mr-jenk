@@ -8,14 +8,11 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    min-height: 100vh;
+    // min-height: 100vh;
     padding: 40px 48px;
     overflow: hidden;
     color: #fff;
-    background:
-        radial-gradient(800px 460px at 12% 108%, rgba(149, 12, 12, 0.5), transparent 60%),
-        radial-gradient(520px 380px at 100% 0%, rgba(182, 154, 112, 0.18), transparent 60%),
-        var(--primary);
+    // background: radial-gradient(800px 460px at 12% 108%, rgba(149, 12, 12, 0.5), transparent 60%), radial-gradient(520px 380px at 100% 0%, rgba(182, 154, 112, 0.18), transparent 60%), #f8f4ee;
 }
 
 .logo {
@@ -32,19 +29,23 @@
 }
 
 .copy {
-    margin-top: 56px;
+    // margin-top: 56px;
+    margin-top: 71px;
 }
 
 .headline {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(34px, 4.2vw, 58px);
+    // font-size: clamp(34px, 4.2vw, 58px);
+    font-size: 26px;
     font-weight: 700;
     line-height: 1.05;
     letter-spacing: -1px;
+    color: black;
 
     em {
-        color: var(--gold-light);
+        // color: var(--gold-light);
+        color: #950c0c;
         font-style: italic;
     }
 }
@@ -54,16 +55,29 @@
     margin: 18px 0 0;
     font-size: 15px;
     line-height: 1.6;
-    color: rgba(255, 255, 255, 0.72);
+    // color: rgba(255, 255, 255, 0.72);
+    color: #8f8378;
+}
+
+svg {
+    width: 50%;
 }
 
 // floating product tiles
 .tiles {
+    // position: absolute;
+    // left: 20%;
+    // bottom: 34px;
+    // width: 380px;
+    // height: 340px;
+
     position: absolute;
-    left: 20%;
-    bottom: 34px;
+    /* left: 20%; */
+    top: 352px;
+
     width: 380px;
     height: 340px;
+
 }
 
 .tile {
@@ -87,6 +101,11 @@
     --rot: -8deg;
     --dur: 7s;
     --delay: 0s;
+
+    img {
+        width: 80%;
+        height: 100%;
+    }
 }
 
 .t2 {
@@ -99,6 +118,11 @@
     width: 128px;
     height: 128px;
     font-size: 54px;
+
+    img {
+        width: 73%;
+        height: 120%;
+    }
 }
 
 .t3 {
@@ -110,6 +134,11 @@
     --delay: -1s;
     width: 138px;
     height: 138px;
+
+    img {
+        width: 105%;
+        height: 95%;
+    }
 }
 
 .t4 {
@@ -121,6 +150,11 @@
     --delay: -3.5s;
     width: 146px;
     height: 146px;
+
+    img {
+        width: 91%;
+        height: 74%;
+    }
 }
 
 @keyframes bob {

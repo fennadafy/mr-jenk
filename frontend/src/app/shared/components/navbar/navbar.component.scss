@@ -29,16 +29,61 @@
 }
 
 /* brand wordmark, centered absolutely over the navbar */
+// .logo {
+//     position: absolute;
+//     left: 50%;
+//     transform: translateX(-50%);
+//     font-family: Georgia, serif;
+//     font-size: 26px;
+//     font-weight: bolder;
+//     letter-spacing: 5px;
+//     text-decoration: none;
+//     color: #950c0c;
+// }
+
+// /* centered over the navbar, like the old text logo */
+// // .logo {
+// //     position: absolute;
+// //     left: 50%;
+// //     transform: translateX(-50%);
+// //     display: flex;
+// //     align-items: center;
+// // }
+
+// .logo-svg {
+//     height: 38px;
+//     /* change this number to resize */
+//     width: auto;
+//     /* keeps the proportions */
+//     display: block;
+// }
+
+// @media (max-width: 576px) {
+//     .logo-svg {
+//         height: 28px;
+//     }
+// }
+
+/* logo link, centered over the navbar */
 .logo {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    font-family: Georgia, serif;
-    font-size: 26px;
-    font-weight: bolder;
-    letter-spacing: 5px;
+    display: flex;
+    align-items: center;
     text-decoration: none;
-    color: #950c0c;
+}
+
+.logo-svg {
+    height: 32px;
+    width: auto;
+    display: block;
+}
+
+@media (max-width: 576px) {
+    .logo-svg {
+        height: 28px;
+    }
 }
 
 /* default button color inside the navbar */
