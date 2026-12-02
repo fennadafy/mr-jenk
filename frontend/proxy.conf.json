@@ -2,16 +2,7 @@
     "/api": {
         "target": "https://localhost:8081",
         "secure": false,
-        "changeOrigin": true
-    },
-    "/product-service": {
-        "target": "https://localhost:8081",
-        "secure": false,
-        "changeOrigin": true
-    },
-    "/media-service": {
-        "target": "https://localhost:8081",
-        "secure": false,
-        "changeOrigin": true
+        "changeOrigin": true,
+        "logLevel": "debug"
     }
 }

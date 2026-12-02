@@ -35,7 +35,7 @@ export class HomeComponent implements OnInit {
 
   newProduct() {
     // this.productService.openPrForm.set(true);
-    this.router.navigate(['/new-product']);
+    this.router.navigate(['/home/new-product']);
   }
 
   formatPrice(price: number | null): string {

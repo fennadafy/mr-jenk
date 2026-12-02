@@ -223,7 +223,7 @@ export class ProducrFormComponent {
                     this.selectedFiles = [];
                     this.snack.open(JSON.stringify("CREATED SUCCESSFILLY", null, 2), 'Close', { duration: 10000 });
                     // this.productService.openPrForm.set(false);
-                    this.router.navigate(['']);
+                    this.router.navigate(['/home']);
                 },
 
                 error: (err) => {

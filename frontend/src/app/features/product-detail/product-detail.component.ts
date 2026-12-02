@@ -93,7 +93,7 @@ export class PrDetailComponent implements OnInit {
     updateProduct(): void {
         const id = this.product()?.id;
         if (!id) return;
-        this.router.navigate(['/edit-product', id]);
+        this.router.navigate(['/home/edit-product', id]);
     }
 
 
