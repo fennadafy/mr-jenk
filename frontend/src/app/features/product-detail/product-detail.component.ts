@@ -35,6 +35,11 @@ export class PrDetailComponent implements OnInit {
     error = signal<string | null>(null);
     selectedImage = 0;
 
+    isPrOwner(): boolean {
+        const currentUserId = this.authService.user()?.sub ?? null;
+        return !!this.product() && currentUserId === this.product()?.ownerId;
+    }
+
     formatPrice(price: number | null | undefined): string {
         return `${this.userService.currency().code} ${price}`;
     }

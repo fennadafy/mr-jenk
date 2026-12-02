@@ -17,6 +17,7 @@
             <span>/</span>
             <span>{{ product()?.name }}</span>
         </div>
+        @if (isPrOwner() ) {
         <div class="right">
             <button mat-icon-button class="update-btn" (click)="updateProduct()">
                 <mat-icon>update</mat-icon>
@@ -24,7 +25,7 @@
             <button mat-icon-button class="delete-btn" (click)="deleteProduct()">
                 <mat-icon>delete</mat-icon>
             </button>
-        </div>
+        </div>}
     </div>
 
     <section class="product-container">

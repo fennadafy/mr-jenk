@@ -32,6 +32,10 @@ export class HomeComponent implements OnInit {
   private page = 0;
   private readonly size = 100;
 
+  isSeller(): boolean {
+    return this.auth.role() === 'SELLER';
+  }
+
 
   newProduct() {
     // this.productService.openPrForm.set(true);

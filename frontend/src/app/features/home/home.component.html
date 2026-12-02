@@ -15,9 +15,11 @@
                     }
                 </div>
 
+                @if (isSeller()) {
                 <a class="create-btn" (click)="newProduct()">
                     <span aria-hidden="true">+</span> Add a new arrival
                 </a>
+                }
             </div>
 
             @if (productsLoading()) {
