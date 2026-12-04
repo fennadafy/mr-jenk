@@ -6,13 +6,15 @@
 .aside {
     position: relative;
     display: flex;
-    flex-direction: column;
+    /* flex-direction: column; */
     height: 100%;
-    // min-height: 100vh;
-    padding: 40px 48px;
+    /* padding: 40px 387px; */
     overflow: hidden;
     color: #fff;
-    // background: radial-gradient(800px 460px at 12% 108%, rgba(149, 12, 12, 0.5), transparent 60%), radial-gradient(520px 380px at 100% 0%, rgba(182, 154, 112, 0.18), transparent 60%), #f8f4ee;
+    /* margin-left: 406px; */
+    justify-content: center;
+    padding-top: 75px;
+// background: radial-gradient(800px 460px at 12% 108%, rgba(149, 12, 12, 0.5), transparent 60%), radial-gradient(520px 380px at 100% 0%, rgba(182, 154, 112, 0.18), transparent 60%), #f8f4ee;
 }
 
 .logo {
@@ -59,9 +61,7 @@
     color: #8f8378;
 }
 
-svg {
-    width: 50%;
-}
+
 
 // floating product tiles
 .tiles {

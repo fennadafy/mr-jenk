@@ -61,12 +61,12 @@
         Browse unique products from independent sellers, or open your own shop in minutes.
       </p>
       <div class="hero-cta hero-in" style="--d: 340ms">
-        @if (auth.isLoggedIn()) {
-        <a class="btn btn-primary btn-lg" routerLink="/home">Browse products <app-icon name="arrow" /></a>
-        } @else {
+        <!-- @if (auth.isLoggedIn()) { -->
+        <a class="btn btn-primary btn-lg" routerLink="/home">Browse products<app-icon name="arrow" /></a>
+        <!-- } @else {
         <a class="btn btn-primary btn-lg" routerLink="/register">Create an account <app-icon name="arrow" /></a>
         <a class="btn btn-ghost btn-lg" routerLink="/login">Browse products</a>
-        }
+        } -->
       </div>
     </div>
 

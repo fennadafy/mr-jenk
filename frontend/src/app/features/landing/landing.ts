@@ -20,11 +20,11 @@ export class Landing implements OnInit {
   private userService = inject(UserService);
 
   sentences: string[] = [
-    'Ꝏ TIMELESS ELEGANCE, EVERY DAY',
-    '✦ DISCOVER THE BEAUTY OF PUREST',
-    '✦ A TOUCH OF ELEGANCE IN EVERY DETAIL',
-    'Ꝏ ITEMS DESIGNED TO LAST FOREVER',
-    '✦ Rated 4.8/5 by 12,000+ women'
+    '✦ GOOD FINDS. NEW STORIES.',
+    'Ꝏ DISCOVER MORE THAN YOU EXPECT',
+    '✦ YOUR NEXT FAVORITE IS WAITING',
+    'Ꝏ BUY WHAT YOU LOVE. SELL WHAT YOU DON’T.',
+    '✦ ONE MARKETPLACE. ENDLESS POSSIBILITIES.'
   ];
 
   currentSentence$ = timer(0, 2000).pipe(

@@ -10,6 +10,7 @@
 
 .auth-page {
     display: grid;
+    // grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     height: 100vh;
     height: 100svh;
@@ -31,6 +32,14 @@
     animation: card-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
+.top-text {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+}
+
 @keyframes card-in {
     from {
         opacity: 0;
@@ -39,22 +48,42 @@
 }
 
 .auth-head {
+    // display: flex;
+    // flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    gap: 12px;
     margin-bottom: 26px;
+
 
     h1 {
         margin: 0;
         font-family: var(--font-display);
-        font-size: 40px;
+        font-size: 25px;
         font-weight: 700;
         letter-spacing: -0.8px;
     }
 
     p {
-        margin: 8px 0 0;
+        margin: 5px 0 0;
         font-size: 15px;
         color: var(--muted);
     }
 }
+
+.auth-head .logo {
+    display: flex;
+    justify-content: center;
+    // width: 180px;
+}
+
+.auth-head .logo-svg {
+    width: 60%;
+    height: auto;
+}
+
 
 .sr-only {
     position: absolute;
@@ -395,6 +424,13 @@
         cursor: not-allowed;
         box-shadow: none;
     }
+}
+
+
+//LOGO
+svg {
+    // width: 50%;
+    width: 21%;
 }
 
 .switch {

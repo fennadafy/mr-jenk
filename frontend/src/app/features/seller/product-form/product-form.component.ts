@@ -171,12 +171,9 @@ export class ProducrFormComponent {
     updatePr(): void {
         if (!this.productId) return;
         const updatedPr: UpdatePrDTO = this.newPrForm.getRawValue();
-        console.log('-------------New files:', this.selectedFiles);
-        console.log('-------------Images to delete:', this.filesIds);
 
         this.productService.update(this.productId, updatedPr, this.selectedFiles, this.filesIds).subscribe({
             next: (resp) => {
-                console.log('PRODUCT UPDATED => ', resp);
                 this.snack.open('PRODUCT UPDATED SUCCESSFULLY', 'Close', { duration: 5000 });
 
                 this.router.navigate(['/product', this.productId]);
@@ -188,7 +185,6 @@ export class ProducrFormComponent {
                 if (typeof errorResponse?.errMessage === 'string') {
                     try {
                         errorResponse = JSON.parse(errorResponse.errMessage);
-                        console.log("000001", errorResponse.errMessage);
                     } catch {
                         console.log("-----------------------------------------------ERROR");
                     }
@@ -198,11 +194,9 @@ export class ProducrFormComponent {
 
                 if (fields && Object.keys(fields).length > 0) {
                     this.errMessage = Object.values(fields).join('\n');
-                    console.log("000002", this.errMessage);
                 } else {
                     this.errMessage = errorResponse?.errMessage
                         ?? errorResponse?.message ?? 'Unable to update product';
-                    console.log("000003", this.errMessage);
                 }
                 this.snack.open(this.errMessage, 'Close', { duration: 10000 });
 
@@ -215,7 +209,6 @@ export class ProducrFormComponent {
         this.productService.create(newPr, this.selectedFiles).subscribe(
             {
                 next: (product) => {
-                    console.log("PRODUCT CREATED => ", product);
                     this.productCreated.emit(product);
                     this.newPrForm.reset({
                         name: '', description: "", price: 0, quantity: 0
@@ -227,11 +220,9 @@ export class ProducrFormComponent {
                 },
 
                 error: (err) => {
-                    console.log("--------ERROR => ", err);
                     if (err.error?.fields) {
                         this.errMessage = Object.values(err.error.fields).join(', ').toString();
                         this.snack.open(JSON.stringify(this.errMessage, null, 2), 'Close', { duration: 10000 });
-                        console.log("ERROR FIELD => ", this.errMessage);
                     } else {
                         this.errMessage = err.error?.errMessage ?? err.error?.message ?? 'an unexpected error';
                         this.snack.open(JSON.stringify(this.errMessage, null, 2), 'Close', { duration: 10000 });

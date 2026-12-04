@@ -1,249 +1,5 @@
-.navbar {
-    position: fixed;
-    top: 37px;
-    left: 0;
-    width: 100%;
-    z-index: 1100;
+//  1. TOPBAR & SELECTOR
 
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 80px;
-    padding: 0 3%;
-    background: #fffbf3;
-    color: #222;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-}
-
-/* left and right groups inside the navbar */
-.navbar-left,
-.navbar-right {
-    display: flex;
-    align-items: center;
-    z-index: 2;
-}
-
-/* space between the icons on the right */
-.navbar-right {
-    gap: 12px;
-}
-
-/* brand wordmark, centered absolutely over the navbar */
-// .logo {
-//     position: absolute;
-//     left: 50%;
-//     transform: translateX(-50%);
-//     font-family: Georgia, serif;
-//     font-size: 26px;
-//     font-weight: bolder;
-//     letter-spacing: 5px;
-//     text-decoration: none;
-//     color: #950c0c;
-// }
-
-// /* centered over the navbar, like the old text logo */
-// // .logo {
-// //     position: absolute;
-// //     left: 50%;
-// //     transform: translateX(-50%);
-// //     display: flex;
-// //     align-items: center;
-// // }
-
-// .logo-svg {
-//     height: 38px;
-//     /* change this number to resize */
-//     width: auto;
-//     /* keeps the proportions */
-//     display: block;
-// }
-
-// @media (max-width: 576px) {
-//     .logo-svg {
-//         height: 28px;
-//     }
-// }
-
-/* logo link, centered over the navbar */
-.logo {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-}
-
-.logo-svg {
-    height: 32px;
-    width: auto;
-    display: block;
-}
-
-.logo-purest {
-    height: 20px;
-}
-
-@media (max-width: 576px) {
-    .logo-svg {
-        height: 28px;
-    }
-}
-
-/* default button color inside the navbar */
-button {
-    color: #950c0c;
-}
-
-/* phones — shrink the navbar and wordmark */
-@media (max-width: 576px) {
-    .navbar {
-        height: 65px;
-        padding: 0 4%;
-    }
-
-    .logo {
-        font-size: 21px;
-        letter-spacing: 3px;
-    }
-
-    .navbar-right {
-        gap: 0;
-    }
-}
-
-/* dims the page behind the side menu */
-.menu {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(3px);
-    animation: fadeIn 0.3s ease;
-}
-
-/* slide-in side menu panel */
-// .side-menu {
-//     position: fixed;
-//     top: 0;
-//     left: 0;
-//     bottom: 0;
-//     width: 350px;
-//     max-width: 85vw;
-//     z-index: 1200;
-//     background: #fffbf3;
-//     display: flex;
-//     flex-direction: column;
-//     padding: 20px 30px;
-//     box-shadow: 5px 0 30px rgba(0, 0, 0, 0.1);
-//     animation: slideIn 0.35s ease;
-// }
-
-/* top bar of the side menu with title + close button */
-.menu-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    padding-bottom: 20px;
-    border-bottom: 1px solid #e8ded2;
-
-    span {
-        font-family: Georgia, serif;
-        font-size: 18px;
-        letter-spacing: 4px;
-        color: #950c0c;
-    }
-
-    button {
-        color: #950c0c;
-    }
-}
-
-/* big serif links inside the side menu */
-.menu-links {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
-
-    // padding-top: 50px;
-
-    a {
-        text-decoration: none;
-        color: #333;
-
-        font-family: Georgia, serif;
-        font-size: 23px;
-
-        transition: 0.3s;
-
-        &:hover {
-            color: #950c0c;
-            padding-left: 10px;
-        }
-    }
-}
-
-/* bottom section of the side menu (e.g. logout) */
-.menu-footer {
-    margin-top: auto;
-    border-top: 1px solid #e8ded2;
-    padding-top: 25px;
-
-    button {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-
-        border: none;
-        background: none;
-
-        color: #950c0c;
-        font-size: 16px;
-        cursor: pointer;
-    }
-
-    span {
-        font-size: 13px;
-        color: #333;
-    }
-}
-
-/* slide the side menu in from the left */
-@keyframes slideIn {
-    from {
-        transform: translateX(-100%);
-    }
-
-    to {
-        transform: translateX(0);
-    }
-}
-
-/* fade the backdrop in */
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-
-    to {
-        opacity: 1;
-    }
-}
-
-/* phones — narrower side menu and smaller links */
-@media (max-width: 576px) {
-    .side-menu {
-        width: 300px;
-        padding: 25px 22px;
-    }
-
-    .menu-links a {
-        font-size: 21px;
-    }
-}
-
-/* fixed crimson bar at the very top of the page */
 .topbar {
     position: fixed;
     top: 0;
@@ -264,6 +20,20 @@ button {
     letter-spacing: 1.2px;
 }
 
+/* three-column grid used to lay out the topbar */
+.topbar-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    min-height: 42px;
+    width: 100%;
+}
+
+/* empty left column keeps the message centered */
+.topbar-spacer {
+    grid-column: 1;
+}
+
 /* centered scrolling message inside the topbar */
 .topbar-message {
     display: flex;
@@ -279,32 +49,16 @@ button {
     gap: 15px;
 }
 
+/* right column of the topbar pins its contents to the end */
+.topbar-right {
+    grid-column: 3;
+    justify-content: flex-end;
+}
+
 /* little gold diamond glyph beside the message */
 .brand-symbol {
     color: #e5c9a6;
     font-size: 17px;
-}
-
-/* three-column grid used to lay out the topbar */
-.topbar-content {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    align-items: center;
-    min-height: 42px;
-    width: 100%;
-}
-
-/* empty left column keeps the message centered */
-.topbar-spacer {
-    grid-column: 1;
-}
-
-/* right column of the topbar pins its contents to the end */
-.topbar-right {
-    grid-column: 3;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
 }
 
 /* language/currency selector styling */
@@ -336,66 +90,150 @@ button {
     }
 }
 
-/* tablet — slightly tighter topbar padding */
-@media (max-width: 768px) {
-    .topbar {
-        padding: 0 3%;
+/* tiny bold label inside the selector group */
+.selector-group span {
+    font-size: 10px;
+    font-weight: bolder;
+    font-size: 5rem;
+}
+
+//    2. NAVBAR, LOGO & ACTION BUTTONS
+
+.navbar {
+    position: fixed;
+    top: 37px;
+    left: 0;
+    width: 100%;
+    z-index: 1100;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 80px;
+    padding: 0 3%;
+    background: #fffbf3;
+    color: #222;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+/* left and right groups inside the navbar */
+.navbar-left,
+.navbar-right {
+    display: flex;
+    align-items: center;
+    z-index: 2;
+}
+
+/* space between the icons on the right */
+.navbar-right {
+    gap: 12px;
+}
+
+/* default button color inside the navbar */
+button {
+    color: #950c0c;
+}
+
+///auth actions
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    color: #950c0c;
+
+    .link {
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        color: #950c0c;
+        white-space: nowrap;
     }
 
-    .selector-group select {
-        font-size: 9px;
+    .link:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
     }
 }
 
-/* small phones — stack the topbar contents */
-@media (max-width: 480px) {
-    .topbar {
-        padding: 8px 12px;
+.badge {
+    display: flex;
+    align-items: center;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 18px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+    text-decoration: none;
+    white-space: nowrap;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+    app-icon {
+        font-size: 16px;
+        transition: transform 0.2s ease;
     }
 
-    .topbar-content {
-        grid-template-columns: 1fr auto;
-        grid-template-rows: auto auto;
-        row-gap: 7px;
-    }
-
-    .topbar-spacer {
-        display: none;
-    }
-
-    .topbar-right {
-        grid-column: 1 / -1;
-        grid-row: 2;
-        justify-content: center;
-    }
-
-    .selector-group select {
-        font-size: 10px;
+    &:hover app-icon {
+        transform: translateX(3px);
     }
 }
 
-/* phones — compact topbar with a capped selector width */
-@media (max-width: 600px) {
-    .topbar {
-        padding: 0 15px;
-        min-height: 36px;
-    }
+.btn-lg {
+    padding: 15px 30px;
+    font-size: 14px;
+}
 
-    .topbar-left {
-        font-size: 8px;
-        gap: 6px;
-        letter-spacing: 0.5px;
-    }
+.btn-primary {
+    color: #fffbf3;
+    background: var(--brand, #950c0c);
+    border-color: var(--brand, #950c0c);
+    box-shadow: 0 4px 12px rgba(149, 12, 12, 0.16);
 
-    .topbar-right {
-        gap: 7px;
-    }
-
-    .selector-group select {
-        font-size: 9px;
-        max-width: 95px;
+    &:hover {
+        background: var(--brand-dark, #720909);
+        border-color: var(--brand-dark, #720909);
+        box-shadow: 0 6px 16px rgba(149, 12, 12, 0.22);
+        transform: translateY(-1px);
     }
 }
+
+/* logo link, centered over the navbar */
+.logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.logo-svg {
+    height: 32px;
+    width: auto;
+    display: block;
+}
+
+.logo-purest {
+    height: 20px;
+}
+
+/* horizontal row of action buttons in a section header */
+.section-actions {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+//    3. SENTENCE TILE & ANIMATIONS
 
 /* clickable tile that cycles through sentences */
 .sentence-container {
@@ -418,7 +256,6 @@ button {
     animation: fadeInOut 2s infinite ease-in-out;
 }
 
-/* fade+slide the sentence in and out */
 @keyframes fadeInOut {
     0% {
         opacity: 0;
@@ -441,65 +278,74 @@ button {
     }
 }
 
-/* tiny bold label inside the selector group */
-.selector-group span {
-    font-size: 10px;
-    font-weight: bolder;
-    font-size: 5rem;
+/* slide the side menu in from the left */
+@keyframes slideIn {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(0);
+    }
 }
 
-/* horizontal row of action buttons in a section header */
-.section-actions {
-    display: flex;
-    align-items: center;
-    gap: 22px;
+/* fade the backdrop in */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
-// SIDE NAVBAR
-/* =================================
-   PREMIUM SIDE MENU
-================================= */
+//    4. BACKDROP & SIDE MENU
+
+/* dims the page behind the side menu */
+.menu {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(3px);
+    animation: fadeIn 0.3s ease;
+}
 
 .side-menu {
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
-
     width: 360px;
     max-width: 88vw;
-
     z-index: 1200;
-
     background: #fffbf5;
-
     display: flex;
     flex-direction: column;
-
     padding: 0 25px;
-
     box-sizing: border-box;
-
     box-shadow: 10px 0 40px rgba(0, 0, 0, 0.12);
-
     animation: slideIn 0.35s cubic-bezier(.22, 1, .36, 1);
-
     overflow-y: auto;
 }
 
-
-/* =================================
-   HEADER
-================================= */
+/* --- Side Menu Header --- */
 
 .menu-header {
     display: flex;
-    align-items: center;
     justify-content: space-between;
-
+    align-items: center;
     padding: 27px 0;
-
+    padding-bottom: 20px;
     border-bottom: 1px solid #eee5d9;
+
+    span {
+        font-family: Georgia, serif;
+        font-size: 18px;
+        letter-spacing: 4px;
+        color: #950c0c;
+    }
 
     button {
         color: #950c0c;
@@ -510,14 +356,11 @@ button {
     display: flex;
     align-items: center;
     gap: 9px;
-
     text-decoration: none;
-
     font-family: Georgia, serif;
     font-size: 21px;
     font-weight: bold;
     letter-spacing: 4px;
-
     color: #950c0c;
 }
 
@@ -526,18 +369,12 @@ button {
     font-size: 23px;
 }
 
-
-/* =================================
-   PROFILE CARD
-================================= */
+/* --- Profile Card --- */
 
 .profile-card {
     margin-top: 28px;
-
     padding: 20px;
-
     background: #f5eee5;
-
     border: 1px solid #eee2d4;
     border-radius: 12px;
 }
@@ -551,18 +388,13 @@ button {
 .profile-avatar {
     width: 55px;
     height: 55px;
-
     flex-shrink: 0;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     border-radius: 50%;
-
     background: #950c0c;
     color: #fff;
-
     font-family: Georgia, serif;
     font-size: 25px;
 }
@@ -572,21 +404,17 @@ button {
 
     .profile-label {
         display: block;
-
         font-size: 9px;
         letter-spacing: 1.8px;
-
         color: #987c66;
         font-weight: 600;
     }
 
     h3 {
         margin: 5px 0;
-
         font-family: Georgia, serif;
         font-size: 18px;
         font-weight: 500;
-
         color: #332b25;
     }
 }
@@ -595,11 +423,9 @@ button {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-
     font-size: 10px;
     letter-spacing: 1px;
     text-transform: uppercase;
-
     color: #950c0c;
 
     mat-icon {
@@ -613,14 +439,10 @@ button {
     display: flex;
     align-items: center;
     gap: 9px;
-
     margin-top: 19px;
     padding-top: 15px;
-
     border-top: 1px solid #e6d9ca;
-
     color: #78685b;
-
     font-size: 12px;
 
     mat-icon {
@@ -640,13 +462,9 @@ button {
     display: flex;
     align-items: center;
     justify-content: space-between;
-
     margin-top: 16px;
-
     text-decoration: none;
-
     color: #950c0c;
-
     font-size: 12px;
     font-weight: 600;
 
@@ -665,23 +483,16 @@ button {
 .profile-error {
     margin-top: 20px;
     padding: 12px;
-
     background: #fff0ed;
     color: #b3261e;
-
     border-radius: 8px;
-
     font-size: 12px;
-
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-
-/* =================================
-   NAVIGATION
-================================= */
+//    6. Side Menu Navigation
 
 .navigation-section {
     margin-top: 35px;
@@ -689,43 +500,33 @@ button {
 
 .section-label {
     display: block;
-
     margin-bottom: 15px;
-
     font-size: 10px;
     font-weight: 600;
-
     letter-spacing: 2.5px;
-
     color: #a99887;
 }
 
 .menu-links {
     display: flex;
     flex-direction: column;
+    gap: 30px;
     gap: 7px;
 
     a {
         display: flex;
         align-items: center;
         gap: 15px;
-
         padding: 14px 13px;
-
         text-decoration: none;
-
         border-radius: 8px;
-
         color: #55483e;
-
         font-family: Georgia, serif;
         font-size: 16px;
-
         transition: all 0.25s ease;
 
         >mat-icon:first-child {
             color: #987c66;
-
             font-size: 21px;
             width: 21px;
             height: 21px;
@@ -739,7 +540,6 @@ button {
             font-size: 18px;
             width: 18px;
             height: 18px;
-
             opacity: 0;
             transition: all 0.2s ease;
         }
@@ -747,7 +547,6 @@ button {
         &:hover {
             background: #f5eee5;
             color: #950c0c;
-
             padding-left: 18px;
 
             .link-arrow {
@@ -775,10 +574,7 @@ button {
     }
 }
 
-
-/* =================================
-   DECORATIVE BANNER
-================================= */
+//    6. Side Menu Banner
 
 .menu-banner {
     margin-top: auto;
@@ -798,10 +594,8 @@ button {
 
     p {
         margin: 10px 0 6px;
-
         font-family: Georgia, serif;
         font-size: 12px;
-
         letter-spacing: 1.5px;
         color: #950c0c;
     }
@@ -812,38 +606,47 @@ button {
     }
 }
 
-
-/* =================================
-   FOOTER
-================================= */
+/* --- Side Menu Footer --- */
 
 .menu-footer {
+    margin-top: auto;
+    border-top: 1px solid #e8ded2;
     padding: 20px 0;
-
+    padding-top: 25px;
     border-top: 1px solid #eee5d9;
+
+    button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border: none;
+        background: none;
+        color: #950c0c;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    span {
+        font-size: 13px;
+        color: #333;
+    }
 }
 
-.logout-button {
+.logout-button,
+.login-button {
+    text-decoration: none;
     display: flex;
     align-items: center;
     gap: 12px;
-
     width: 100%;
-
     padding: 12px;
-
     border: none;
     border-radius: 8px;
-
     background: transparent;
-
     color: #950c0c;
-
     font-family: inherit;
     font-size: 14px;
-
     cursor: pointer;
-
     transition: background 0.2s ease;
 
     &:hover {
@@ -855,12 +658,9 @@ button {
     display: flex;
     justify-content: space-between;
     align-items: center;
-
     margin-top: 18px;
-
     font-size: 9px;
     letter-spacing: 1px;
-
     color: #a99887;
 
     span:first-child {
@@ -872,37 +672,113 @@ button {
     }
 }
 
+//    5. RESPONSIVE MEDIA QUERIES
 
-/* =================================
-   RESPONSIVE
-================================= */
+@media (max-width: 480px) {
+    .topbar {
+        padding: 8px 12px;
+    }
+
+    .topbar-content {
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto auto;
+        row-gap: 7px;
+    }
+
+    .topbar-spacer {
+        display: none;
+    }
+
+    .topbar-right {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-content: center;
+    }
+
+    .selector-group select {
+        font-size: 10px;
+    }
+}
 
 @media (max-width: 576px) {
+
+    .logo-svg {
+        height: 18px;
+    }
+
+    .navbar {
+        height: 65px;
+        padding: 0 4%;
+    }
+
+    .logo {
+        font-size: 21px;
+        letter-spacing: 3px;
+    }
+
+    .navbar-right {
+        gap: 0;
+    }
+
+    .nav-actions {
+        gap: 8px;
+
+        .link {
+            font-size: 12px;
+        }
+    }
+
+    .btn {
+        padding: 5px 12px;
+        font-size: 11px;
+        letter-spacing: 0.2px;
+    }
+
     .side-menu {
+        width: 300px;
+        padding: 25px 22px;
         width: 320px;
         padding: 0 20px;
+    }
+
+    .menu-links a {
+        font-size: 21px;
+        font-size: 15px;
     }
 
     .profile-card {
         padding: 17px;
     }
+}
 
-    .menu-links a {
-        font-size: 15px;
+@media (max-width: 600px) {
+    .topbar {
+        padding: 0 15px;
+        min-height: 36px;
+    }
+
+    .topbar-left {
+        font-size: 8px;
+        gap: 6px;
+        letter-spacing: 0.5px;
+    }
+
+    .topbar-right {
+        gap: 7px;
+    }
+
+    .selector-group select {
+        font-size: 9px;
+        max-width: 95px;
     }
 }
 
-
-/* =================================
-   ANIMATIONS
-================================= */
-
-@keyframes slideIn {
-    from {
-        transform: translateX(-100%);
+@media (max-width: 768px) {
+    .topbar {
+        padding: 0 3%;
     }
 
-    to {
-        transform: translateX(0);
+    .selector-group select {
+        font-size: 9px;
     }
 }
