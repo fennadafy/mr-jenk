@@ -17,6 +17,10 @@ export class ProductService {
             .pipe(map(res => res.data));
     }
 
+    getImageUrl(id: string): string {
+        return `${environment.apiUrl}/api/media/images/${id}/content`;
+    }
+
     getById(id: string): Observable<Product> {
         return this.http
             .get<ApiResponse<Product>>(`${this.base}/${id}`)

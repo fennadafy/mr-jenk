@@ -1,6 +1,5 @@
 package com.buy01.product_service.controller;
 
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -15,8 +14,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
-
-import org.apache.logging.log4j.message.StringFormattedMessage;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import jakarta.validation.Valid;
@@ -43,8 +40,6 @@ public class ProductController {
     public ResponseEntity<APIresponse<PrResponse>> createProduct(@RequestPart("product") @Valid NewPrDTO newPrDTO,
             @RequestPart(value = "files", required = false) List<MultipartFile> files, Authentication auth,
             @RequestHeader(HttpHeaders.AUTHORIZATION) String authorisation) {
-        // System.out.println("----------Authenticated=> " + auth);
-        // System.out.println("----------Authenticated user=> " + auth.getName());
         String ownerId = auth.getName();
         PrResponse productResponse = productService.createProduct(newPrDTO, ownerId, files, authorisation);
         APIresponse<PrResponse> apiResponse = new APIresponse<>("Product created successfully", productResponse);

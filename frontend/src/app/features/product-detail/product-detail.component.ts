@@ -120,7 +120,7 @@ export class PrDetailComponent implements OnInit {
         snackRef.onAction().subscribe(() => {
             this.productService.delete(pr.id).subscribe({
                 next: () => {
-                    this.router.navigate(['/']);
+                    this.router.navigate(['/home']);
                     this.snack.open('Product deleted successfully', 'Close', {
                         duration: 4000,
                         horizontalPosition: 'end',

@@ -9,7 +9,7 @@ stop:
 
 restart:
 	docker compose down
-	docker compose up -d --build
+	docker compose up --build
 
 rebuild:
 	docker compose build --no-cache

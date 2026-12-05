@@ -14,7 +14,6 @@ import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import com.mongodb.MongoSocketException;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.dao.DuplicateKeyException;
-import org.springframework.data.mongodb.core.aggregation.ArithmeticOperators.Exp;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.HttpMediaTypeNotSupportedException;

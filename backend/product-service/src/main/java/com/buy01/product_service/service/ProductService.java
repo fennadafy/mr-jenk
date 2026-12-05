@@ -1,11 +1,9 @@
 package com.buy01.product_service.service;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.PrimitiveIterator;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -24,7 +22,6 @@ import com.buy01.product_service.model.Product;
 
 import lombok.RequiredArgsConstructor;
 
-import org.apache.tomcat.util.http.parser.Authorization;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -41,15 +38,7 @@ public class ProductService {
     private final MediaServiceClient mediaServiceClient;
 
     public PrResponse createProduct(NewPrDTO newPrDTO, String ownerId, List<MultipartFile> files, String auth) {
-        System.out.println("================== START CREATIGNG PRODUCT");
-        OwnerData ownerData = userServiceClient.getUserInfo(ownerId);
-        System.out.println("=================[1] USER DATA");
-        // System.out.println("------------OWNER DATA => " + ownerData.getRole());
-        // if (!ownerData.getRole().equals("SELLER")) {
-        // throw new AppException("ONly sellers can create products. Please register as
-        // a seller",
-        // HttpStatus.FORBIDDEN);
-        // }
+        OwnerData ownerData = userServiceClient.getUserInfo(ownerId);  
         Product pr = productMapper.toEntity(newPrDTO);
         pr.setUserId(ownerId);
         pr.setCreatedAt(Instant.now());
@@ -59,9 +48,7 @@ public class ProductService {
         try {
             List<MediaResponse> mediaREsponse = List.of();
             if (files != null && !files.isEmpty()) {
-                // System.out.println("=================[3] START UPLOAD DATA");
                 mediaREsponse = mediaServiceClient.uploadImages(files, product.getId(), auth);
-                // System.out.println("=================[4] MEDIA UPLOADED");
             }
             return productMapper.toDTO(product, ownerData, mediaREsponse);
         } catch (RuntimeException ex) {
@@ -78,8 +65,6 @@ public class ProductService {
         }
 
         OwnerData seller = userServiceClient.getUserInfo(pr.get().getUserId());
-        // System.out.println("SELLER PF THIS PRODUCT IS => " + seller);
-        // List<MediaResponse> media = List.of();
         List<MediaResponse> media = mediaServiceClient.getImages(prID);
 
         return productMapper.toDTO(pr.get(), seller, media);
@@ -90,11 +75,9 @@ public class ProductService {
                 .map(Product::getUserId)
                 .distinct()
                 .toList();
-        // System.out.println("------------IDS UN=>" + uniqueIds);
         List<OwnerData> sellers = uniqueIds.isEmpty()
                 ? List.of()
                 : userServiceClient.getSellersInfo(uniqueIds);
-        // System.out.println("------------USER DATA=>" + sellers);
 
         Map<String, OwnerData> sellersByID = sellers.stream()
                 .collect(Collectors.toMap(
@@ -161,8 +144,6 @@ public class ProductService {
         }
 
         Product product = productRepository.save(pr.get());
-        // List<MediaResponse> media = mediaServiceClient.getImagesByIds(List.of(prID))
-        // .get(prID);
         Map<String, List<MediaResponse>> imagesMap = mediaServiceClient.getImagesByIds(List.of(prID));
 
         List<MediaResponse> media = imagesMap.getOrDefault(prID, List.of());

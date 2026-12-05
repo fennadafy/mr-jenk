@@ -26,10 +26,16 @@
                         <input type="file" accept="image/*" multiple (change)="onFIleSelected($event)" hidden>
                         <span class="plus">＋</span>
                         <p class="empty-title">No images yet</p>
-                        <p class="empty-nd-text">Click to upload PNG or JPG</p>
+                        <p class="empty-nd-text">Click to upload PNG, JPEG, GIF, or WebP.</p>
                     </label>
                     }
+
                 </div>
+                @if (fileErr()) {
+                <mat-error class="file-err">
+                    {{ fileErr() }}
+                </mat-error>
+                }
 
                 @if (images.length > 0) {
                 <div class="images">

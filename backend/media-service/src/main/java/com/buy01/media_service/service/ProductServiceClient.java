@@ -32,8 +32,7 @@ public class ProductServiceClient {
                     .retrieve()
                     .body(new ParameterizedTypeReference<APIResponse<PrREsponse>>() {
                     });
-            // System.out.println("----------------------------RESPONSE => " +
-            // resp);
+      
             if (resp == null || resp.data() == null) {
                 throw new AppException("Product data is empty for id: " + prID, HttpStatus.BAD_GATEWAY);
             }
@@ -42,7 +41,6 @@ public class ProductServiceClient {
         } catch (HttpClientErrorException.NotFound ex) {
             throw new AppException("Product not found with id: " + prID, HttpStatus.NOT_FOUND);
         } catch (HttpClientErrorException ex) {
-            // System.err.println("product service rsp: " + ex.getResponseBodyAsString());
             throw new AppException("Product service rejected the request",
                     HttpStatus.valueOf(ex.getStatusCode().value()));
 

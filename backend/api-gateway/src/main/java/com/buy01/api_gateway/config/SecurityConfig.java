@@ -34,7 +34,18 @@ public class SecurityConfig {
                                                 // platform
                                                 .pathMatchers("/actuator/health").permitAll()
                                                 // user-service
-                                                .pathMatchers("/api/auth/**").permitAll()
+                                                // .pathMatchers("/api/auth/**").permitAll()
+                                                // platform: public health checks
+                                                .pathMatchers(
+                                                                "/actuator/health",
+                                                                "/actuator/health/**",
+                                                                "/product-service/actuator/health",
+                                                                "/product-service/actuator/health/**",
+                                                                "/media-service/actuator/health",
+                                                                "/media-service/actuator/health/**",
+                                                                "/user-service/actuator/health",
+                                                                "/user-service/actuator/health/**")
+                                                .permitAll()
                                                 // .pathMatchers("/user-service/api/auth/**").permitAll()
                                                 .pathMatchers("/api/admin/**").hasRole("ADMIN")
                                                 .pathMatchers("/api/users/me").authenticated() // BEFORE the one-segment

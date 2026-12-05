@@ -3,14 +3,12 @@ package com.buy01.media_service.service;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 
@@ -50,8 +48,7 @@ public class MediaService {
         System.out.println("IN SERVICE UPLAOD IMAGE => " + files + "\n PRODUCT )=> " + prID);
         UserREsponse user = userServiceClient.getUserById(ownerID);
         PrREsponse pr = productServiceCLient.getProductBYId(prID);
-        // System.out.println("-----------------USER DATA => " + user);
-        // System.out.println("-----------------PRoduct DATA => " + pr);
+
         if (!pr.ownerId().equals(user.id())) {
             throw new AppException("only the product owner can upload images for this product", HttpStatus.FORBIDDEN);
         }
@@ -77,24 +74,26 @@ public class MediaService {
     }
 
     public AvatarResponse uploadAvatar(MultipartFile file, String ownerID) {
-        validateImg(file);                                          // checks image
+        validateImg(file); // checks image
 
-        Optional<Media> oldAvatar = mediaRepository.findByOwnerIdAndProductIdIsNull(ownerID);   // remember the old avatar
+        Optional<Media> oldAvatar = mediaRepository.findByOwnerIdAndProductIdIsNull(ownerID); // remember the old avatar
 
-        String imagePath = storageSErvice.uploadIMage(file, "avatars/" + ownerID + "/" + UUID.randomUUID());    // store the new file
-        Media saved = mediaRepository.save(mediaMapper.toEntity(null, imagePath, ownerID));  // and its record
+        String imagePath = storageSErvice.uploadIMage(file, "avatars/" + ownerID + "/" + UUID.randomUUID()); // store
+                                                                                                             // the new
+                                                                                                             // file
+        Media saved = mediaRepository.save(mediaMapper.toEntity(null, imagePath, ownerID)); // and its record
 
-        oldAvatar.ifPresent(this::deleteOldAvatar);                            //  only now remove the old ones
+        oldAvatar.ifPresent(this::deleteOldAvatar); // only now remove the old ones
 
         return mediaMapper.toAvatarDTO(saved);
     }
 
     private void deleteOldAvatar(Media oldAvatar) {
         try {
-            storageSErvice.deleteImage(oldAvatar.getImagePath());     // the file first
-            mediaRepository.delete(oldAvatar);                        // then the record
+            storageSErvice.deleteImage(oldAvatar.getImagePath()); // the file first
+            mediaRepository.delete(oldAvatar); // then the record
         } catch (RuntimeException e) {
-            log.warn("Could not delete old avatar {}", oldAvatar.getId());   // the new avatar is already saved: not fatal
+            log.warn("Could not delete old avatar {}", oldAvatar.getId()); // the new avatar is already saved: not fatal
         }
     }
 
@@ -128,25 +127,16 @@ public class MediaService {
     }
 
     public List<MediaResponse> getImages(String prID) {
-        System.out.println("============================== getImages started: " + prID);
-        // PrREsponse pr = productServiceCLient.getProductBYId(prID);
-        // System.out.println("==============================[2] getImages started: " +
-        // pr.id());
-
         List<MediaResponse> images = mediaRepository.findByProductId(prID).stream().map(mediaMapper::toDTO).toList();
-        System.out.println("==============================[3] getImages started: " + images.size());
-
         return images;
     }
 
     public StoredImage getImageContent(String id) {
 
         Media media = mediaRepository.findById(id)
-                .orElseThrow(()
-                        -> new AppException("Image not found", HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new AppException("Image not found", HttpStatus.NOT_FOUND));
 
-        StoredImage stored
-                = storageSErvice.downloadImage(media.getImagePath());
+        StoredImage stored = storageSErvice.downloadImage(media.getImagePath());
 
         String detectedType = tika.detect(stored.bytes());
 

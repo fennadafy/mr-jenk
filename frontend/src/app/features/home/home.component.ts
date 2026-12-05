@@ -118,9 +118,9 @@ export class HomeComponent implements OnInit {
     this.loadPRoducts();
   }
 
-  imageUrl(path: string | null | undefined): string {
-    if (!path) return '';
-    return `${environment.mediaUrl}/${path.replace(/^\/+/, '')}`;
+  imageUrl(id: string | undefined): string {
+    if (!id) return '';
+    return this.productService.getImageUrl(id);
   }
 
   isOwner(p: Product): boolean {
