@@ -27,7 +27,7 @@ export class Login {
     showPassword = signal(false);
     serverError = signal<{ title: string; hint: string } | null>(null);
 
-    /** The message for a field, shown only after the user touched it. */
+    // The message for a field, shown only after the user touched it
     error(name: 'email' | 'password'): string | null {
         const control = this.form.controls[name];
         if (!(control.touched && control.invalid)) return null;

@@ -1,10 +1,8 @@
-// features/profile/profile.ts
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AuthService } from '../../core/auth/auth.service';
 import { GLOBAL_STATUSES, apiMessage } from '../../core/http/api-error';
-import { mediaSrc } from '../../core/media/media-url';
 import { NotificationService } from '../../core/notification/notification.service';
 import { User } from '../../core/user/user.model';
 import { UserService } from '../../core/user/user.service';
@@ -19,6 +17,7 @@ const ROLE_LABELS: Record<string, string> = { CLIENT: 'Client', SELLER: 'Seller'
   styleUrl: './profile.scss',
 })
 export class Profile implements OnInit {
+  // ask Angular to provide the dependencies
   private auth = inject(AuthService);
   private users = inject(UserService);
   private notify = inject(NotificationService);
@@ -26,25 +25,22 @@ export class Profile implements OnInit {
 
   user = signal<User | null>(null);
   loading = signal(true);
-  loadError = signal(false);
   saving = signal(false);
   uploading = signal(false);
-  dragging = signal(false);
   selectedFile = signal<File | null>(null);
   preview = signal<string | null>(null);
   avatarBroken = signal(false);
 
   form = this.fb.group({
-    // the pattern rejects a name made only of spaces, like the backend's @NotBlank
     name: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(100)]],
   });
 
-  /** Only sellers have an avatar (the backend refuses everybody else). */
-  canUpload = computed(() => this.auth.role() === 'SELLER');
-  roleLabel = computed(() => ROLE_LABELS[this.user()?.role ?? ''] ?? '');
 
-  /** The chosen file first, otherwise the saved avatar. */
-  avatarSrc = computed(() => this.preview() ?? mediaSrc(this.user()?.avatar));
+  canUpload = this.auth.role() === 'SELLER';
+
+  roleLabel = ROLE_LABELS[this.user()?.role ?? ''] ?? '';
+
+  avatarSrc = computed(() => this.preview() ?? this.user()?.avatar ?? null);
   showImage = computed(() => !!this.avatarSrc() && (!this.avatarBroken() || !!this.preview()));
 
   initials = computed(() => {
@@ -61,16 +57,18 @@ export class Profile implements OnInit {
 
   load(): void {
     this.loading.set(true);
-    this.loadError.set(false);
+    // this.loadError.set(false);
     this.users.getMe().subscribe({
       next: user => {
+        console.log("user------", user);
+        
         this.user.set(user);
         this.form.reset({ name: user.name });
         this.loading.set(false);
       },
       error: (err: HttpErrorResponse) => {
         this.loading.set(false);
-        this.loadError.set(true);
+        // this.loadError.set(true);
         if (!GLOBAL_STATUSES.includes(err.status)) this.notify.error(apiMessage(err));
       },
     });
@@ -83,7 +81,7 @@ export class Profile implements OnInit {
     if (control.hasError('required') || control.hasError('pattern')) return 'Name is required';
     if (control.hasError('maxlength')) return 'Name is too long (100 characters at most)';
     return control.getError('server') ?? null;
-  }
+  } 
 
   resetName(): void {
     this.form.reset({ name: this.user()?.name ?? '' });
@@ -117,30 +115,14 @@ export class Profile implements OnInit {
 
   // ---------- avatar ----------
   onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
+    const input = event.target as HTMLInputElement;     // element (file input)
     const file = input.files?.[0];
-    input.value = '';                                  // lets the user pick the same file again
     if (file) this.pick(file);
   }
 
-  onDragOver(event: DragEvent): void {
-    if (!this.canUpload()) return;
-    event.preventDefault();                            // required, or the drop event never fires
-    this.dragging.set(true);
-  }
 
-  onDragLeave(): void {
-    this.dragging.set(false);
-  }
 
-  onDrop(event: DragEvent): void {
-    event.preventDefault();                            // otherwise the browser opens the file
-    this.dragging.set(false);
-    const file = event.dataTransfer?.files?.[0];
-    if (file && this.canUpload()) this.pick(file);
-  }
-
-  /** Quick checks for a better experience. Media-service checks the real bytes again. */
+  // Quick checks  
   private pick(file: File): void {
     if (!file.type.startsWith('image/')) {
       this.notify.error('Please choose an image file.');
@@ -178,7 +160,7 @@ export class Profile implements OnInit {
         this.uploading.set(false);
         this.notify.success('Photo updated');
       },
-      error: (err: HttpErrorResponse) => {
+      error: (err: HttpErrorResponse) => {  
         this.uploading.set(false);
         if (!GLOBAL_STATUSES.includes(err.status)) this.notify.error(apiMessage(err));
       },

@@ -34,7 +34,7 @@ export class Register {
 
   private password = toSignal(this.form.controls.password.valueChanges, { initialValue: '' });
 
-  /** Only advice for the user. The real rule (8 to 72 characters) is checked by the server. */
+  // Only advice for the user. The real rule (8 to 72 characters) is checked by the server
   strength = computed(() => {
     const p = this.password();
     if (!p) return { level: 0, label: 'At least 8 characters' };
@@ -91,7 +91,7 @@ export class Register {
     });
   }
 
-  /** The error disappears by itself when the user edits the field. */
+  // The error disappears by itself when the user edits the field
   private setFieldError(field: string, errors: Record<string, unknown>): void {
     const control = this.form.get(field);
     control?.setErrors(errors);

@@ -2,7 +2,7 @@ import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { Icon } from '../../shared/ui/icon';
-import { Reveal } from '../../shared/ui/reveal';
+// import { Reveal } from '../../shared/ui/reveal';
 import { MatIconModule } from '@angular/material/icon';
 import { UserService } from '../../core/user/user.service';
 import { map, timer } from 'rxjs';
@@ -10,12 +10,11 @@ import { AsyncPipe } from '@angular/common';
 
 @Component({
   selector: 'app-landing',
-  imports: [RouterLink, Icon, Reveal, MatIconModule, AsyncPipe
-  ],
+  imports: [RouterLink, Icon, MatIconModule, AsyncPipe],
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
 })
-export class Landing implements OnInit {
+export class Landing  {
   protected auth = inject(AuthService);
   private userService = inject(UserService);
 
@@ -29,13 +28,13 @@ export class Landing implements OnInit {
 
   currentSentence$ = timer(0, 2000).pipe(
     map(tick => this.sentences[tick % this.sentences.length])
-  )
+  );
 
   onCountryChange(event: Event): void {
     this.userService.onCountryChange(event);
   }
 
-  /** True after the user scrolls a little: the navbar becomes solid. */
+  // True after the user scrolls a little: the navbar becomes solid
   scrolled = signal(false);
   year = new Date().getFullYear();
 
@@ -78,17 +77,15 @@ export class Landing implements OnInit {
     { label: 'Art', img: 'assets/images/art.png' },
   ];
 
-  ngOnInit(): void {
-    this.onScroll();
-  }
+
 
   @HostListener('window:scroll')
   onScroll(): void {
-    this.scrolled.set(window.scrollY > 12);
+    this.scrolled.set(window.scrollY > 30);
   }
 
   scrollTo(id: string, event: Event): void {
     event.preventDefault();
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   }
 }

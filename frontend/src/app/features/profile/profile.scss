@@ -75,10 +75,6 @@
     background: conic-gradient(from 210deg, var(--gold), var(--brand), var(--gold));
     transition: transform 0.25s ease, box-shadow 0.25s ease;
 
-    &.dragging {
-        transform: scale(1.05);
-        box-shadow: 0 0 0 7px rgba(149, 12, 12, 0.14);
-    }
 }
 
 .avatar {
