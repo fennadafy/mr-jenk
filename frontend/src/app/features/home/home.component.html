@@ -71,7 +71,7 @@
                                 (click)="selectProductImage(p.id, $index)"
                                 [attr.aria-label]="'Show image ' + ($index + 1)"
                                 [attr.aria-pressed]="getSelectedImageIndex(p.id) === $index">
-                                <img [src]="imageUrl(p.media[getSelectedImageIndex(p.id)].id)" alt="" loading="lazy" />
+                                <img [src]="imageUrl(media.id)" alt="" loading="lazy" />
                             </button>
                             }
                             @if (p.media.length > maxIMages) {

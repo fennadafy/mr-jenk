@@ -34,7 +34,7 @@ public class SecurityConfig {
                                                 // platform
                                                 .pathMatchers("/actuator/health").permitAll()
                                                 // user-service
-                                                // .pathMatchers("/api/auth/**").permitAll()
+                                                .pathMatchers("/api/auth/**").permitAll()
                                                 // platform: public health checks
                                                 .pathMatchers(
                                                                 "/actuator/health",

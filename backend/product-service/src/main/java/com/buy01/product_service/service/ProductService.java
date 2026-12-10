@@ -15,6 +15,7 @@ import com.buy01.product_service.dto.responseDTO.MediaResponse;
 import com.buy01.product_service.dto.responseDTO.OwnerData;
 import com.buy01.product_service.dto.responseDTO.PrFeedResponse;
 import com.buy01.product_service.dto.responseDTO.PrResponse;
+import com.buy01.product_service.event.ProductEventPublisher;
 import com.buy01.product_service.exception.AppException;
 import com.buy01.product_service.repository.ProductRepository;
 import com.buy01.product_service.mapper.ProductMapper;
@@ -36,15 +37,16 @@ public class ProductService {
     private final ProductMapper productMapper;
     private final UserServiceClient userServiceClient;
     private final MediaServiceClient mediaServiceClient;
+    private final ProductEventPublisher productEventPublisher;
 
     public PrResponse createProduct(NewPrDTO newPrDTO, String ownerId, List<MultipartFile> files, String auth) {
-        OwnerData ownerData = userServiceClient.getUserInfo(ownerId);  
+        OwnerData ownerData = userServiceClient.getUserInfo(ownerId);
         Product pr = productMapper.toEntity(newPrDTO);
         pr.setUserId(ownerId);
         pr.setCreatedAt(Instant.now());
 
         Product product = productRepository.save(pr);
-        
+
         try {
             List<MediaResponse> mediaREsponse = List.of();
             if (files != null && !files.isEmpty()) {
@@ -164,5 +166,7 @@ public class ProductService {
         }
 
         productRepository.delete(pr.get());
+
+        productEventPublisher.publishProductDeleted(prID);
     }
 }

@@ -195,4 +195,21 @@ public class MediaService {
 
         mediaRepository.deleteAll(images);
     }
+
+    public void deleteAllPrImages(String productId) {
+        List<Media> images = mediaRepository.findByProductId(productId);
+
+        if (images.isEmpty()) {
+            log.info("No images FOUND {}", productId);
+            return;
+        }
+
+        log.info("Deleting {} images for product {}", images.size(), productId);
+
+        for (Media image : images) {
+            storageSErvice.deleteImage(image.getImagePath());
+        }
+        mediaRepository.deleteAll(images);
+        log.info("Successfully deleted all images for product {}", productId);
+    }
 }
