@@ -1,8 +1,9 @@
 <main class="products-container">
     <div class="">
         <header class="products-top">
-            <h1>A <em>considered</em> way to live</h1>
-            <p>Small-batch pieces and considered objects — a collection shaped by what feels good to hold.</p>
+            <h1>Where every <em>find</em> tells a story</h1>
+            <p>From everyday essentials to unique discoveries — find what you love and give new life to what you sell.
+            </p>
         </header>
 
         <section class="products-section">
@@ -50,7 +51,7 @@
                     <div class="media">
                         <a class="media-main" [attr.aria-label]="'View ' + p.name">
                             @if (p.media?.length) {
-                            <img [src]="imageUrl(p.media[getSelectedImageIndex(p.id)].imagePath)" [alt]="p.name"
+                            <img [src]="imageUrl(p.media[getSelectedImageIndex(p.id)].id)" [alt]="p.name"
                                 loading="lazy" />
                             } @else {
                             <div class="no-image"></div>
@@ -70,7 +71,7 @@
                                 (click)="selectProductImage(p.id, $index)"
                                 [attr.aria-label]="'Show image ' + ($index + 1)"
                                 [attr.aria-pressed]="getSelectedImageIndex(p.id) === $index">
-                                <img [src]="imageUrl(media.imagePath)" alt="" loading="lazy" />
+                                <img [src]="imageUrl(media.id)" alt="" loading="lazy" />
                             </button>
                             }
                             @if (p.media.length > maxIMages) {

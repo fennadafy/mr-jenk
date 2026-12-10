@@ -6,7 +6,6 @@ import java.util.Map;
 
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -22,12 +21,10 @@ import com.buy01.media_service.dto.responseDTO.MediaResponse;
 import com.buy01.media_service.service.MediaService;
 
 import lombok.AllArgsConstructor;
-import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
-import com.buy01.media_service.dto.responseDTO.PrREsponse;
 import com.buy01.media_service.dto.responseDTO.StoredImage;
 
 @RestController
@@ -41,7 +38,6 @@ public class MediaController {
     public ResponseEntity<APIResponse<List<MediaResponse>>> uploadImage(
             @RequestParam("files") List<MultipartFile> files,
             @RequestParam(value = "prID", required = false) String prID, Authentication auth) {
-        // System.out.println("START HANDLING IMAGE UPLOAD ");
         String authID = auth.getName();
         List<MediaResponse> resp = mediaService.uploadIMages(files, prID, authID);
         APIResponse mediaResponse = new APIResponse<>("IMAGES UPLOADEd successfully", resp);
@@ -50,9 +46,7 @@ public class MediaController {
 
     @GetMapping("/{prID}")
     public ResponseEntity<APIResponse<List<MediaResponse>>> getIMagesByProduct(@PathVariable String prID) {
-        System.out.println("====================START GETTING IMAGE ");
         List<MediaResponse> images = mediaService.getImages(prID);
-        System.out.println("================================[2] IN MEDIA CONTROLLER");
         APIResponse<List<MediaResponse>> resp = new APIResponse<>("images retrieved successfully", images);
         return ResponseEntity.ok(resp);
     }
@@ -82,7 +76,10 @@ public class MediaController {
 
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(image.contentType()))
-                .cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic())
+                .cacheControl(
+                        CacheControl.maxAge(Duration.ofDays(365))
+                                .cachePublic()
+                                .immutable())
                 .header("X-Content-Type-Options", "nosniff")
                 .body(image.bytes());
     }

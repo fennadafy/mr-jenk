@@ -1,6 +1,7 @@
 import { Component, EventEmitter, inject, Output, signal } from '@angular/core';
 import { ProductService } from '../../../core/product/product.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MediaResponse, NewProduct, Product, UpdatePrDTO } from '../../../core/product/product.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -10,7 +11,7 @@ import { UserService } from '../../../core/user/user.service';
 @Component({
     standalone: true,
     selector: 'app-new-product',
-    imports: [ReactiveFormsModule],
+    imports: [ReactiveFormsModule, MatFormFieldModule],
     templateUrl: 'product-form.component.html',
     styleUrl: './product-form.component.scss'
 })
@@ -39,6 +40,17 @@ export class ProducrFormComponent {
     filesIds: string[] = [];
     existingImages: MediaResponse[] = [];
 
+    private readonly MAX_FILE_SIZE = 2 * 1024 * 1024;
+
+    private readonly ALLOWED_FILE_TYPES = new Set([
+        'image/jpeg',
+        'image/png',
+        'image/gif',
+        'image/webp'
+    ]);
+
+    fileErr = signal<string | null>(null);
+
     constructor(private fb: FormBuilder) {
         this.newPrForm = this.fb.group({
             name: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(20), Validators.pattern(/^(?=(?:.*\S){5})[\s\S]*$/),]],
@@ -46,6 +58,22 @@ export class ProducrFormComponent {
             price: [0, [Validators.required, Validators.min(0.01)]],
             quantity: [1, [Validators.required, Validators.min(1)]]
         });
+    }
+
+    private validateFile(file: File): string | null {
+        if (file.size === 0) {
+            return `${file.name}: Empty files are not allowed.`;
+        }
+
+        if (!this.ALLOWED_FILE_TYPES.has(file.type)) {
+            return `${file.name}: Unsupported image format.`;
+        }
+
+        if (file.size > this.MAX_FILE_SIZE) {
+            return `${file.name}: File size must not exceed 2 MB.`;
+        }
+
+        return null;
     }
 
     currency(): string {
@@ -108,15 +136,36 @@ export class ProducrFormComponent {
     onFIleSelected(event: Event): void {
         const input = event.target as HTMLInputElement;
         const files = Array.from(input.files ?? []);
+        this.fileErr.set(null);
+
         if (!files.length) return;
 
-        this.selectedFiles = [...this.selectedFiles, ...files];
+        const validFiles: File[] = [];
+        const errs: string[] = [];
 
         // generate preview urls for the new files only
         for (const file of files) {
+            const err = this.validateFile(file);
+            if (err) {
+                errs.push(err);
+                continue;
+            }
+            validFiles.push(file);
+        }
+
+        this.selectedFiles = [...this.selectedFiles, ...validFiles];
+
+        for (const file of validFiles) {
             this.images.push(URL.createObjectURL(file));
         }
-        this.activeIndex = this.images.length - files.length;
+
+        if (errs.length > 0) {
+            this.fileErr.set(errs.join('\n'));
+        }
+
+        if (validFiles.length > 0) {
+            this.activeIndex = this.images.length - files.length;
+        }
         input.value = '';
     }
 
@@ -171,12 +220,9 @@ export class ProducrFormComponent {
     updatePr(): void {
         if (!this.productId) return;
         const updatedPr: UpdatePrDTO = this.newPrForm.getRawValue();
-        console.log('-------------New files:', this.selectedFiles);
-        console.log('-------------Images to delete:', this.filesIds);
 
         this.productService.update(this.productId, updatedPr, this.selectedFiles, this.filesIds).subscribe({
             next: (resp) => {
-                console.log('PRODUCT UPDATED => ', resp);
                 this.snack.open('PRODUCT UPDATED SUCCESSFULLY', 'Close', { duration: 5000 });
 
                 this.router.navigate(['/product', this.productId]);
@@ -188,9 +234,8 @@ export class ProducrFormComponent {
                 if (typeof errorResponse?.errMessage === 'string') {
                     try {
                         errorResponse = JSON.parse(errorResponse.errMessage);
-                        console.log("000001", errorResponse.errMessage);
                     } catch {
-                        console.log("-----------------------------------------------ERROR");
+                        console.log("ERROR IN PARDING RESP ERR:", errorResponse?.errMessage);
                     }
                 }
 
@@ -198,11 +243,9 @@ export class ProducrFormComponent {
 
                 if (fields && Object.keys(fields).length > 0) {
                     this.errMessage = Object.values(fields).join('\n');
-                    console.log("000002", this.errMessage);
                 } else {
                     this.errMessage = errorResponse?.errMessage
                         ?? errorResponse?.message ?? 'Unable to update product';
-                    console.log("000003", this.errMessage);
                 }
                 this.snack.open(this.errMessage, 'Close', { duration: 10000 });
 
@@ -215,7 +258,6 @@ export class ProducrFormComponent {
         this.productService.create(newPr, this.selectedFiles).subscribe(
             {
                 next: (product) => {
-                    console.log("PRODUCT CREATED => ", product);
                     this.productCreated.emit(product);
                     this.newPrForm.reset({
                         name: '', description: "", price: 0, quantity: 0
@@ -227,15 +269,25 @@ export class ProducrFormComponent {
                 },
 
                 error: (err) => {
-                    console.log("--------ERROR => ", err);
-                    if (err.error?.fields) {
-                        this.errMessage = Object.values(err.error.fields).join(', ').toString();
-                        this.snack.open(JSON.stringify(this.errMessage, null, 2), 'Close', { duration: 10000 });
-                        console.log("ERROR FIELD => ", this.errMessage);
-                    } else {
-                        this.errMessage = err.error?.errMessage ?? err.error?.message ?? 'an unexpected error';
-                        this.snack.open(JSON.stringify(this.errMessage, null, 2), 'Close', { duration: 10000 });
+                    let errorResponse = err.error;
+                    if (typeof errorResponse?.errMessage === 'string') {
+                        try {
+                            errorResponse = JSON.parse(errorResponse.errMessage);
+                        } catch {
+                            console.log("ERROR IN PARDING RESP ERR:", errorResponse?.errMessage);
+                        }
                     }
+
+                    const fields = errorResponse?.fields;
+
+                    if (fields && Object.keys(fields).length > 0) {
+                        this.errMessage = Object.values(fields).join('\n');
+                    } else {
+                        this.errMessage = errorResponse?.errMessage
+                            ?? errorResponse?.message ?? 'An unexpected error';
+                    }
+                    this.snack.open(this.errMessage, 'Close', { duration: 10000 });
+
                 }
             }
         )

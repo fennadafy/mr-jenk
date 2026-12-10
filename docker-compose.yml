@@ -1,9 +1,7 @@
 # todo check if this is the best way
 x-truststore-env: &truststore-env
   JAVA_TOOL_OPTIONS: >-
-    -Djavax.net.ssl.trustStore=/run/secrets/buy01-truststore.p12
-    -Djavax.net.ssl.trustStorePassword=${TRUSTSTORE_PASSWORD}
-    -Djavax.net.ssl.trustStoreType=PKCS12
+    -Djavax.net.ssl.trustStore=/run/secrets/buy01-truststore.p12 -Djavax.net.ssl.trustStorePassword=${TRUSTSTORE_PASSWORD} -Djavax.net.ssl.trustStoreType=PKCS12
 
 services:
   mongodb:
@@ -51,6 +49,59 @@ services:
     volumes:
       # here you tell docker to connect the volume rustfs-data to /data dir inside this container
       - rustfs-data:/data
+    # ---------------------------------------KAFKA
+  kafka:
+    image: apache/kafka:4.4.0
+    container_name: buy01-kafka
+    hostname: kafka
+    restart: unless-stopped
+
+    ports:
+      - "9092:9092"
+
+    environment:
+      # Identify this Kafka node
+      KAFKA_NODE_ID: 1
+
+      # This node acts as both broker and controller
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      # Kafka communication addresses
+      KAFKA_LISTENERS: CONTROLLER://:29093,PLAINTEXT_HOST://:9092,PLAINTEXT://:19092
+
+      # Addresses clients should use to reach Kafka
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT_HOST://localhost:9092,PLAINTEXT://kafka:19092
+
+      # Listener configuration
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
+      # Single-node configuration
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+      # Where Kafka stores messages
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+
+      # Development cluster ID
+      CLUSTER_ID: 4L6g3nShT-eMCtK--X86sw
+
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+  kafka-init:
+    image: apache/kafka:4.4.0
+    container_name: buy01-kafka-init
+    restart: "no"
+    depends_on:
+      - kafka
+    volumes:
+      - ./kafka-init/init-topics.sh:/kafka-init/init-topics.sh:ro
+    entrypoint: [ "/bin/bash", "/kafka-init/init-topics.sh" ]
   # ---------------------------------------DISCOVERU SERVICE
   discovery-service:
     build:
@@ -115,7 +166,6 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       EUREKA_HOSTNAME: user-service
 
-
     volumes:
       - ./certs/user-service.p12:/run/secrets/user-service.p12:ro
       - ./certs/ca.crt:/run/secrets/ca.crt:ro
@@ -155,7 +205,7 @@ services:
       - discovery-service
       - user-service
 
-#   # ---------------------------------------Media SERVICE
+  #   # ---------------------------------------Media SERVICE
   media-service:
     build:
       context: ./backend/media-service
@@ -201,3 +251,4 @@ services:
 volumes:
   mongo-data:
   rustfs-data:
+  kafka-data:

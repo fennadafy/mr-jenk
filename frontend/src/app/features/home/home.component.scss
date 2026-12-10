@@ -1,5 +1,10 @@
+/* ==========================================================================
+   1. HOST & THEME VARIABLES
+   ========================================================================== */
+
 :host {
-    display: block;
+    display: flex;
+    flex-direction: column;
     min-height: 100vh;
     background: var(--background);
     color: var(--primary);
@@ -22,11 +27,10 @@
     --shadow-hover: 0 4px 10px rgba(51, 43, 37, 0.06), 0 18px 40px rgba(51, 43, 37, 0.12);
 }
 
-:host {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-}
+
+/* ==========================================================================
+   2. PAGE LAYOUT & HEADER
+   ========================================================================== */
 
 /* centers the page and caps it at 1240px */
 .products-container {
@@ -64,55 +68,15 @@
     }
 }
 
-/* little ornamental line with a diamond-ish center */
-.hero-decoration {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 13px;
-    margin-top: 25px;
-    color: var(--gold);
-    font-size: 17px;
-
-    span {
-        width: 35px;
-        height: 1px;
-        // background: var(--gold);
-    }
-}
-
 /* wrapper around the grid + pagination */
 .products-section {
     padding-bottom: 100px;
 }
 
-/* label + heading + result count row above the grid */
-.section-header {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    margin-bottom: 25px;
 
-    .section-label {
-        font-size: 10px;
-        letter-spacing: 3px;
-        color: var(--brand);
-        font-weight: 600;
-    }
-
-    h2 {
-        font-family: Georgia, 'Times New Roman', serif;
-        font-size: 31px;
-        font-weight: 400;
-        margin: 9px 0 0;
-    }
-
-    .products-count {
-        font-size: 11px;
-        color: var(--muted);
-        letter-spacing: 1px;
-    }
-}
+/* ==========================================================================
+   3. TOOLBAR & ACTIONS
+   ========================================================================== */
 
 /* title on the left, create button on the right */
 .toolbar {
@@ -174,34 +138,10 @@
     }
 }
 
-/* older alias for the create button, still around */
-.create-product-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
 
-    padding: 11px 18px;
-
-    background: #950c0c;
-    color: #fff;
-
-    text-decoration: none;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.8px;
-
-    transition: all 0.3s ease;
-
-    &:hover {
-        background: #720909;
-        transform: translateY(-2px);
-    }
-
-    span {
-        font-size: 17px;
-    }
-}
+/* ==========================================================================
+   4. PRODUCTS GRID & CARDS
+   ========================================================================== */
 
 /* the product grid — 4 columns, wraps down on smaller screens */
 .products-grid {
@@ -230,6 +170,8 @@
         box-shadow: var(--shadow-hover);
     }
 }
+
+/* --- Card Media, Badges & Thumbnails --- */
 
 /* square image frame — zooms the photo on hover */
 .media-main {
@@ -325,7 +267,7 @@
     pointer-events: auto;
 }
 
-/* horizontal row of small preview imagenails */
+/* horizontal row of small preview thumbnails */
 .images {
     display: flex;
     gap: 6px;
@@ -333,7 +275,7 @@
     padding: 10px 2px 0;
 }
 
-/* one imagenail — dim until active/hovered */
+/* one thumbnail — dim until active/hovered */
 .image {
     flex: 0 0 36px;
     width: 36px;
@@ -380,48 +322,14 @@
     }
 }
 
-/* content area under the image — seller, title, price */
+/* --- Card Body, Title & Pricing --- */
+
+/* content area under the image — title, price */
 .body {
     display: flex;
     flex-direction: column;
     flex: 1;
     padding: 14px 8px 8px;
-}
-
-/* seller avatar + name row */
-.seller {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
-
-/* seller's display name, truncated if too long */
-.seller-name {
-    font-size: 12px;
-    color: var(--muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* round seller avatar image */
-.avatar {
-    width: 22px;
-    height: 22px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    object-fit: cover;
-}
-
-/* initials fallback when the seller has no avatar */
-.avatar-placeholder {
-    display: grid;
-    place-items: center;
-    background: #f1e9df;
-    color: var(--brand);
-    font-size: 10px;
-    font-weight: 600;
 }
 
 /* serif product title, clamped to two lines */
@@ -482,12 +390,12 @@
             color: var(--warn);
         }
     }
-
-    &.none {
-        color: var(--out);
-        background: var(--out-bg);
-    }
 }
+
+
+/* ==========================================================================
+   5. PAGINATION
+   ========================================================================== */
 
 /* centered prev/next row under the grid */
 .pagination {
@@ -529,6 +437,11 @@
     font-size: 13px;
     color: var(--muted);
 }
+
+
+/* ==========================================================================
+   6. LOADING, EMPTY STATES & ANIMATIONS
+   ========================================================================== */
 
 /* generic centered state wrapper for loading/empty */
 .state {
@@ -582,14 +495,17 @@
     }
 }
 
-/* visible focus ring for keyboard users */
+
+/* ==========================================================================
+   7. ACCESSIBILITY & MOTION
+   ========================================================================== */
+
 a:focus-visible,
 button:focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
 }
 
-/* honor the user's reduced-motion preference */
 @media (prefers-reduced-motion: reduce) {
     * {
         transition: none !important;
@@ -597,7 +513,6 @@ button:focus-visible {
     }
 }
 
-/* touch devices can't hover, so keep the CTA visible */
 @media (hover: none) {
     .hover-action {
         opacity: 1;
@@ -605,14 +520,17 @@ button:focus-visible {
     }
 }
 
-/* tablets */
+
+/* ==========================================================================
+   8. RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
 @media (max-width: 1100px) {
     .products-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
-/* phones */
 @media (max-width: 760px) {
     .products-container {
         // padding: 0 14px 70px;
@@ -666,7 +584,6 @@ button:focus-visible {
     }
 }
 
-/* small phones — stack the toolbar vertically */
 @media (max-width: 420px) {
     .toolbar {
         flex-direction: column;
