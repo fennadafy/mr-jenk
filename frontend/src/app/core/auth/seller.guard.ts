@@ -10,11 +10,11 @@ export const sellerGuard: CanActivateFn = () => {
         return router.createUrlTree(['/login']);
     }
 
-    const user = auth.user();
-    // console.log('IN SELLER GUARD => ', user);
-    // if (!user || user.role !== 'SELLER') {
-    //     return router.createUrlTree(['/login']);
-    // }
+    const role = auth.role();
+    if (!role || role !== 'SELLER') {
+        // console.log('-------------IN SELLER GUARD => ', role);
+        return router.createUrlTree(['/login']);
+    }
 
     return true;
 };

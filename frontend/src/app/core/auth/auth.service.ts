@@ -28,11 +28,7 @@ export class AuthService {
     readonly payload = computed(() => this.decode(this._token()));
     readonly isLoggedIn = computed(() => this.payload() !== null);
 
-    // readonly isAuthenticated = computed(() => {
-    //     const u = this._user();
-    //     return !!u && (!u.exp || u.exp * 1000 > Date.now());
-    // });
-    // 'SELLER', 'CLIENT' or 'ADMIN' (the ROLE_ prefix is removed), or null. 
+    
     readonly role = computed(() => this.payload()?.role.replace('ROLE_', '') ?? null);
 
     //send credentials(LoginRequest), receive && save the JWT

@@ -13,7 +13,7 @@ export const routes: Routes = [
     path: '',
     component: MainComponent,
     children: [
-      { path: 'home', loadChildren: () => import('./features/home/home.routes').then(m => m.HOME_ROUTES) },
+      { path: 'home', loadChildren: () => import('./features/home/home.routes').then(m => m.HOME_ROUTES)},
       { path: 'product/:id', loadChildren: () => import('./features/seller/seller.routes').then(m => m.PR_ROUTES) },
     ]
   },
