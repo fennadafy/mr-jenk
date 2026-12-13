@@ -12,7 +12,7 @@ export const sellerGuard: CanActivateFn = () => {
 
     const role = auth.role();
     if (!role || role !== 'SELLER') {
-        // console.log('-------------IN SELLER GUARD => ', role);
+        console.log('-------------IN SELLER GUARD => ', role);
         return router.createUrlTree(['/login']);
     }
 

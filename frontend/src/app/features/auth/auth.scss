@@ -1,5 +1,7 @@
 :host {
     display: block;
+    position: fixed;     // fills the window and never adds to the page height
+    inset: 0;
 }
 
 :host *,
@@ -10,25 +12,24 @@
 
 .auth-page {
     display: grid;
-    // grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    height: 100vh;
-    height: 100svh;
+    grid-template-rows: minmax(0, 1fr);    // the aside can no longer stretch the row
+    height: 100%;                          // replaces height: 100vh / 100svh
     overflow: hidden;
     color: var(--primary);
     background: var(--background);
 }
 
 .auth-main {
-    display: grid;
-    place-items: center;
+    display: flex;                         // replaces display: grid + place-items
     min-height: 0;
-    // padding: 32px 6%; 
-    padding: 0% 6% 9% 6%;
+    overflow-y: auto;                      // safety net: only the form area can scroll
+    padding: clamp(16px, 4vh, 48px) 6%;    // replaces 0% 6% 9% 6%
 }
 
 .auth-card {
-    width: min(100%, 440px);
+    width: min(100%, clamp(400px, 30vw, 520px));
+    margin: auto;                          // centers both ways and never clips the top
     animation: card-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 

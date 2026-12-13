@@ -1,4 +1,8 @@
 :host {
+    --topbar-h: 37px; // the crimson bar from the shop shell
+    --header-h: 101px; // that bar + the solid navbar (37 + 64)
+    --ribbon-h: 44px;
+
     display: block;
     color: var(--primary);
     background: var(--background);
@@ -190,10 +194,12 @@ button:focus-visible {
     align-items: center;
     gap: 24px;
     // min-height: 100vh;
-    min-height: 95vh;
-    padding: 120px 5% 100px;
-    overflow: hidden;
+    // overflow: hidden;
     color: #fff;
+    min-height: calc(100vh - var(--ribbon-h));
+    min-height: calc(100svh - var(--ribbon-h));
+    padding: calc(var(--header-h) + 16px) 5% 80px;
+    scroll-snap-align: start;
     background: radial-gradient(613px 185px at 50% 93%, rgb(0 0 0 / 55%), transparent 65%), #fff6ef;
 }
 
@@ -236,7 +242,7 @@ button:focus-visible {
 .hero h1 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(40px, 6vw, 76px);
+    font-size: clamp(40px, min(6vw, 9vh), 88px);
     font-weight: 700;
     line-height: 1.02;
     letter-spacing: -1.5px;
@@ -464,11 +470,14 @@ button:focus-visible {
 
 // ---------- ribbon ----------
 .ribbon {
-    overflow: hidden;
+    // overflow: hidden;
     // padding: 16px 0;
-    padding: 1px 0;
     color: #fff;
     background: var(--brand);
+    display: flex;
+    align-items: center;
+    height: var(--ribbon-h);
+    padding: 0;
 }
 
 .ribbon-track {
@@ -505,8 +514,14 @@ button:focus-visible {
 
 // ---------- sections ----------
 .section {
-    padding: 110px 5%;
-    scroll-margin-top: 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(var(--header-h) + 16px) 5% 56px; // the content sits below the fixed header
+    scroll-margin-top: 0; // replaces scroll-margin-top: 64px
+    scroll-snap-align: start;
 }
 
 .section-alt {
@@ -516,12 +531,13 @@ button:focus-visible {
 .section-head {
     max-width: 640px;
     margin: 0 auto 56px;
+    width: 100%;
     text-align: center;
 
     h2 {
         margin: 0 0 14px;
         font-family: var(--font-display);
-        font-size: clamp(30px, 4vw, 46px);
+        font-size: clamp(30px, min(4vw, 6vh), 56px);
         font-weight: 700;
         line-height: 1.1;
         letter-spacing: -0.8px;
@@ -554,10 +570,11 @@ button:focus-visible {
 .steps,
 .trust,
 .audience {
-    max-width: 1100px;
     margin: 0 auto;
     display: grid;
     gap: 22px;
+    width: 100%; // needed for the same reason
+    max-width: clamp(1100px, 72vw, 1400px); // wider on big monitors
 }
 
 .steps {
@@ -710,7 +727,6 @@ button:focus-visible {
 
 // ---------- call to action ----------
 .cta {
-    margin: 0 5% 110px;
     padding: 76px 6%;
     text-align: center;
     color: #fff;
@@ -718,6 +734,9 @@ button:focus-visible {
     background:
         radial-gradient(600px 300px at 0% 0%, rgba(229, 201, 166, 0.28), transparent 60%),
         var(--brand);
+    width: 100%;
+    max-width: clamp(900px, 72vw, 1300px);
+    margin: 0;                                       // replaces margin: 0 5% 110px
 
     h2 {
         margin: 0 0 12px;
@@ -741,6 +760,17 @@ button:focus-visible {
     gap: 12px;
 }
 
+// ---- call to action: also a full screen ----
+.cta-wrap {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(var(--header-h) + 16px) 5% 56px;
+    scroll-snap-align: start;
+}
+
+
 // ---------- footer (same look as the shop footer) ----------
 .footer {
     display: flex;
@@ -749,6 +779,7 @@ button:focus-visible {
     padding: 18px 5%;
     background: #fffbf3;
     border-top: 1px solid #eee5d9;
+    scroll-snap-align: end;
 
     span {
         font-size: 12px;
@@ -784,10 +815,11 @@ button:focus-visible {
     }
 
     .hero-art {
-        height: 340px;
         transform: scale(0.8);
         transform-origin: top center;
         margin-bottom: -50px;
+            --t: clamp(120px, 21vh, 250px);                 // one unit; the tiles are multiples of it
+    height: clamp(380px, 64vh, 680px);
     }
 
     .steps {
