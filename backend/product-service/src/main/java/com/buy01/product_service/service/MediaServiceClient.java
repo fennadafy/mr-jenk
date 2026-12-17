@@ -69,15 +69,15 @@ public class MediaServiceClient {
     }
 
     public List<MediaResponse> getImages(String prID) {
-        System.out.println("=======================START GETTING IMAGES");
+        // System.out.println("=======================START GETTING IMAGES");
         try {
-            System.out.println("=========================[1]");
+            // System.out.println("=========================[1]");
             APIresponse<List<MediaResponse>> resp = restClient.get()
                     .uri("/api/media/images/{prID}", prID)
                     .retrieve()
                     .body(new ParameterizedTypeReference<APIresponse<List<MediaResponse>>>() {
                     });
-            System.out.println("===========================RESP IMAGE =>" + resp.data());
+            // System.out.println("===========================RESP IMAGE =>" + resp.data());
             if (resp == null || resp.data() == null) {
                 return List.of();
             }
@@ -101,12 +101,12 @@ public class MediaServiceClient {
     }
 
     public Map<String, List<MediaResponse>> getImagesByIds(List<String> prIds) {
-        System.out.println("=======================START GETTING IMAGES");
+        // System.out.println("=======================START GETTING IMAGES");
         if (prIds == null || prIds.isEmpty()) {
             return Map.of();
         }
         try {
-            System.out.println("=========================[1]");
+            // System.out.println("=========================[1]");
             APIresponse<Map<String, List<MediaResponse>>> resp = restClient.post()
                     .uri("/api/media/images/products")
                     .contentType(MediaType.APPLICATION_JSON)
@@ -117,7 +117,7 @@ public class MediaServiceClient {
             if (resp == null || resp.data() == null) {
                 return Map.of();
             }
-            System.out.println("===========================RESP IMAGE =>" + resp.data());
+            // System.out.println("===========================RESP IMAGE =>" + resp.data());
             return resp.data();
 
         } catch (

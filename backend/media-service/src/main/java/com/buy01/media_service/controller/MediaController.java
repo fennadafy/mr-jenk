@@ -63,7 +63,7 @@ public class MediaController {
     @DeleteMapping("/products/{prID}")
     public ResponseEntity<APIResponse<Void>> deleteImages(@PathVariable String prID, @RequestBody List<String> fileIds,
             Authentication auth) {
-
+                
         mediaService.deleteImages(prID, fileIds, auth.getName());
         APIResponse<Void> resp = new APIResponse<>("Images deleted successfully", null);
         return ResponseEntity.ok(resp);

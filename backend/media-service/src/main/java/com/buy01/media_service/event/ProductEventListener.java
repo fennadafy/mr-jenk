@@ -15,7 +15,7 @@ public class ProductEventListener {
 
     @KafkaListener(topics = "product.deleted", groupId = "media-service")
     public void handleProductDeleted(ProductDeletedEvent event) {
-
+        System.out.println("========== PRODUCT DELETED EVENT RECEIVED ==========");
         log.info("Received product deletion event: {}", event.prID());
 
         mediaService.deleteAllPrImages(event.prID());
