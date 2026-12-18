@@ -75,28 +75,4 @@ export class NavbarComponent {
         this.closeMenu();
     }
 
-    // private loadProfile() {
-    //     console.log("--TEST");
-
-    //     const userId = this.auth.user()?.sub;
-    //     if (!userId) {
-    //         this.profileError.set('No user id in token');
-    //         return;
-    //     }
-    //     console.log("-------------------------user=> ", userId);
-
-    //     this.userService.getById(userId).subscribe({
-    //         next: user => {
-    //             this.profile.set(user)
-    //             console.log("HHHHERE => ", user);
-    //             return
-    //         },
-    //         error: err => this.profileError.set(
-    //             err.status === 404 ? 'User not found'
-    //                 : err.status === 401 ? 'Session expired — please log in again'
-    //                     : 'Failed to load profile'
-    //         )
-    //     });
-    // }
-
 }

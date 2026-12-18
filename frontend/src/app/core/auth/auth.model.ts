@@ -8,8 +8,6 @@ export interface AuthResponse {
 }
 
 export interface DecodedUser {
-    // userID?: string;
-    // exp?: number;
     sub?: string;
     userID?: string;
     email?: string;

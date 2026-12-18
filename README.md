@@ -55,7 +55,7 @@ Generate the SSL certificates required by the backend services:
 
 ```bash
 chmod +x scripts/generate-dev-certs.sh
-./scripts/generate-dev-certs.sh
+bash ./scripts/generate-dev-certs.sh
 ```
 
 Run this command before starting the Docker containers.
@@ -100,14 +100,7 @@ Open a second terminal and navigate to the project root.
 Install the frontend dependencies:
 
 ```bash
-cd frontend
-npm install
-```
-
-Return to the project root:
-
-```bash
-cd ..
+make setup-front
 ```
 
 Start the Angular development server:

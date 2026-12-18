@@ -72,7 +72,6 @@ export class AuthService {
         try {
             const body = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
             const payload = JSON.parse(atob(body)) as JwtPayload;
-            console.log('PAYLOAD DATA => ', payload);
             return payload.exp * 1000 > Date.now() ? payload : null;
         } catch {
             return null;

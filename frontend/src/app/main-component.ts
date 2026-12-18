@@ -11,8 +11,6 @@ import { NavbarComponent } from './shared/components/navbar/navbar.component';
         NavbarComponent,
         FooterComponent
     ],
-    templateUrl: './main-component.html',
-    styleUrl: './main-compopnent.scss'
-})
+    templateUrl: './main-component.html'})
 
 export class MainComponent {}

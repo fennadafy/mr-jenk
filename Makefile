@@ -14,5 +14,11 @@ restart:
 rebuild:
 	docker compose build --no-cache
 
+# start-front:
+# 	cd frontend && ng serve
+
+setup-front:
+	bash scripts/setup-front.sh
+
 start-front:
-	cd frontend && ng serve
+	cd frontend && npm exec -- ng serve

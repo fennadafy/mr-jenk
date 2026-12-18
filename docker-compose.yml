@@ -1,4 +1,5 @@
 # todo check if this is the best way
+# yaml anchor -> allow us to define reusable configuration and we use & to defines an anchor
 x-truststore-env: &truststore-env
   JAVA_TOOL_OPTIONS: >-
     -Djavax.net.ssl.trustStore=/run/secrets/buy01-truststore.p12 -Djavax.net.ssl.trustStorePassword=${TRUSTSTORE_PASSWORD} -Djavax.net.ssl.trustStoreType=PKCS12
