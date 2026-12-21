@@ -1,4 +1,3 @@
-// core/auth/auth.service.ts
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
@@ -9,12 +8,9 @@ import { LoginRequest, LoginResponse, RegisterRequest } from './auth.models';
 
 const TOKEN_KEY = 'buy01_token';
 
-// tells TypeScript what shape of data your code expects after decoding the token.
 interface JwtPayload { sub: string; role: string; email: string; exp: number; }
 
 @Injectable({ providedIn: 'root' })
-//manage the user's authentication state on the frontend.
-// Angular creates the service
 export class AuthService {
     private http = inject(HttpClient);
     private router = inject(Router);
@@ -24,7 +20,7 @@ export class AuthService {
 
     readonly token = this._token.asReadonly();
 
-    //The decoded token. It is null if the token is missing, broken or expired.
+    //The decoded token. It is null if the token is missing, broken or expired
     readonly payload = computed(() => this.decode(this._token()));
     readonly isLoggedIn = computed(() => this.payload() !== null);
 
@@ -53,14 +49,14 @@ export class AuthService {
         try {
             if (token) localStorage.setItem(TOKEN_KEY, token);
             else localStorage.removeItem(TOKEN_KEY);
-        } catch { /* storage can be blocked: the app still works for this session */ }
+        } catch {}
     }
 
     private readStoredToken(): string | null {
         try {
             const token = localStorage.getItem(TOKEN_KEY);
             if (token && this.decode(token)) return token;
-            localStorage.removeItem(TOKEN_KEY);          // expired or broken: forget it
+            localStorage.removeItem(TOKEN_KEY);          // expired or broken
         } catch { }
         return null;
     }

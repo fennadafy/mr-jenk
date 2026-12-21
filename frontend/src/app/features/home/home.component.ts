@@ -4,7 +4,6 @@ import { UserService } from '../../core/user/user.service';
 
 import { ProductService } from '../../core/product/product.service';
 import { FeedResponse, Product } from '../../core/product/product.model';
-import { environment } from '../../../environment/environment';
 import { Router } from '@angular/router';
 
 @Component({

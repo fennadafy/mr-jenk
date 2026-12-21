@@ -2,7 +2,6 @@ import { Component, HostListener, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { Icon } from '../../shared/ui/icon';
-// import { Reveal } from '../../shared/ui/reveal';
 import { MatIconModule } from '@angular/material/icon';
 import { UserService } from '../../core/user/user.service';
 import { map, timer } from 'rxjs';

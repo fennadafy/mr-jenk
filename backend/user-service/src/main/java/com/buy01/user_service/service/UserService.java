@@ -59,13 +59,13 @@ public class UserService {
 
     // ----------------------- MEDIA ------------------------
     public UserResponse updateAvatar(String userId, String token, MultipartFile file) {
-        checkIsImage(file);                                                  //  cheap check first
+        checkIsImage(file);                                                 
 
         User user = userRepository.findById(userId).orElseThrow(UserNotFoundException::new);
 
-        String url = mediaClient.upload(readBytes(file), file.getContentType(), token);   //  upload
+        String url = mediaClient.upload(readBytes(file), file.getContentType(), token);   
 
-        user.setAvatar(url);                                                 //  save only after success
+        user.setAvatar(url);                                                 
         return UserResponse.mapToResponse(userRepository.save(user));
     }
 

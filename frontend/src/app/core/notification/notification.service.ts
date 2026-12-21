@@ -1,4 +1,3 @@
-// core/notification/notification.service.ts
 import { Injectable, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 

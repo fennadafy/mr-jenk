@@ -17,7 +17,6 @@ const ROLE_LABELS: Record<string, string> = { CLIENT: 'Client', SELLER: 'Seller'
   styleUrl: './profile.scss',
 })
 export class Profile implements OnInit {
-  // ask Angular to provide the dependencies
   private auth = inject(AuthService);
   private users = inject(UserService);
   private notify = inject(NotificationService);

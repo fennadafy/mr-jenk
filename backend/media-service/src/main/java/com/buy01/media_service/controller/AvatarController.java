@@ -25,11 +25,9 @@ public class AvatarController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<APIResponse<AvatarResponse>> upload(@RequestPart("file") MultipartFile file,
-                                                              Authentication auth) {
+            Authentication auth) {
         AvatarResponse avatar = mediaService.uploadAvatar(file, auth.getName());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(new APIResponse<>("Avatar uploaded successfully", avatar));
     }
-
-    
 }
