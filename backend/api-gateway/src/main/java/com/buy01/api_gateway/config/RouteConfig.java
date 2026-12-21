@@ -18,7 +18,6 @@ public class RouteConfig {
                                                 .path("/api/media/images/**")
                                                 .uri("lb://media-service"))
                                 .route("product-service", r -> r
-                                                // .path("/api/miapp/products/**")
                                                 .path("/api/miapp/products", "/api/miapp/products/**")
                                                 .uri("lb://product-service"))
                                 .build();

@@ -44,7 +44,6 @@ public class SecurityConfig {
                                                                 "/user-service/actuator/health",
                                                                 "/user-service/actuator/health/**")
                                                 .permitAll()
-                                                // .pathMatchers("/user-service/api/auth/**").permitAll()
                                                 .pathMatchers("/api/admin/**").hasRole("ADMIN")
                                                 .pathMatchers("/api/users/me").authenticated() // BEFORE the one-segment
                                                                                                // rule below
