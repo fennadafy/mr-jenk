@@ -78,9 +78,7 @@ public class MediaService {
 
         Optional<Media> oldAvatar = mediaRepository.findByOwnerIdAndProductIdIsNull(ownerID); // remember the old avatar
 
-        String imagePath = storageSErvice.uploadIMage(file, "avatars/" + ownerID + "/" + UUID.randomUUID()); // store
-                                                                                                             // the new
-                                                                                                             // file
+        String imagePath = storageSErvice.uploadIMage(file, "avatars/" + ownerID + "/" + UUID.randomUUID());                                                                                                         
         Media saved = mediaRepository.save(mediaMapper.toEntity(null, imagePath, ownerID)); // and its record
 
         oldAvatar.ifPresent(this::deleteOldAvatar); // only now remove the old ones

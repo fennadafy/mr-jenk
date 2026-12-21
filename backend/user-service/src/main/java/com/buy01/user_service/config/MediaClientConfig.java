@@ -9,7 +9,7 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.web.client.RestClient;
 
 @Configuration
-// Marks this class as a source of Spring configuration
+// This class creates the RestClient.Builder(as a tool for preparing an HTTP client.) objects that Spring can inject.
 public class MediaClientConfig {
 
     // Eureka uses this one

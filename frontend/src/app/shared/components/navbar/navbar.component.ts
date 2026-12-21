@@ -56,10 +56,7 @@ export class NavbarComponent {
     }
 
 
-    // ngOnInit(): void {
-    //     // this.loadProfile();
-    // }
-
+ 
     toggleMenu(): void {
         this.openMenu = !this.openMenu;
         document.body.style.overflow = this.openMenu ? 'hidden' : '';

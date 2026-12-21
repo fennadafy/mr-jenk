@@ -19,7 +19,6 @@ export interface UserResponse {
 export class UserService {
   private http = inject(HttpClient);
   private base = `${environment.apiUrl}/api/users`;
-  // private readonly base = `${environment.apiUrl}/user-service/api/users`;
 
   getById(userId: string): Observable<UserResponse> {
     return this.http.get<UserResponse>(`${this.base}/${userId}`);

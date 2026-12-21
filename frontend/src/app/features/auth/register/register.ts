@@ -91,7 +91,6 @@ export class Register {
     });
   }
 
-  // The error disappears by itself when the user edits the field
   private setFieldError(field: string, errors: Record<string, unknown>): void {
     const control = this.form.get(field);
     control?.setErrors(errors);

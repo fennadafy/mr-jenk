@@ -16,7 +16,7 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
+    // configuring Spring Security's filter chain
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http, RestAuthenticationEntryPoint entryPoint, RestAccessDeniedHandler deniedHandler)
             throws Exception {
@@ -34,11 +34,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/users/public").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users/me/avatar").hasRole("SELLER")
                         .anyRequest().authenticated())
-                .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(Customizer.withDefaults())
-                        // we set our entry point becuse without it spring use entrypoint from
-                        // BearerTokenAuthenticationFilter this filter add by oauth2
-                        .authenticationEntryPoint(entryPoint)
+                .oauth2ResourceServer(oauth2 -> oauth2 // This service receives requests containing Bearer JWT tokens and valid it
+                        .jwt(Customizer.withDefaults()) // tells Spring to use its default JWT configuration
+                        .authenticationEntryPoint(entryPoint) // we set our entry point becuse without it spring use entrypoint from BearerTokenAuthenticationFilter this filter add by oauth2
                         .accessDeniedHandler(deniedHandler));
         return http.build();
     }

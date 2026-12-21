@@ -25,7 +25,7 @@ public class ApiError {
                 + ",\"error\":\"" + status.getReasonPhrase()
                 + "\",\"message\":\"" + message
                 + "\",\"path\":\"" + path + "\"}";
-        DataBuffer buffer = response.bufferFactory().wrap(json.getBytes(StandardCharsets.UTF_8));
+        DataBuffer buffer = response.bufferFactory().wrap(json.getBytes(StandardCharsets.UTF_8));  //a container holding bytes that WebFlux can write into an HTTP response
         return response.writeWith(Mono.just(buffer));
     }
 }

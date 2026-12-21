@@ -18,7 +18,7 @@ import com.buy01.user_service.dto.ApiError;
 
 @Component
 public class RestAccessDeniedHandler implements AccessDeniedHandler {
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new ObjectMapper(); //converts Java object into JSON
 
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,

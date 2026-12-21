@@ -31,8 +31,6 @@ public class SecurityConfig {
                                 .authorizeExchange(a -> a
                                                 // browser preflight: no token, must be answered
                                                 .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                                                // platform
-                                                .pathMatchers("/actuator/health").permitAll()
                                                 // user-service
                                                 .pathMatchers("/api/auth/**").permitAll()
                                                 // platform: public health checks

@@ -6,7 +6,6 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-// import org.springframework.boot.webflux.error.ErrorWebExceptionHandler;
 import org.springframework.boot.webflux.error.ErrorWebExceptionHandler;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -31,7 +30,7 @@ public class GlobalErrorHandler implements ErrorWebExceptionHandler {
             return Mono.error(ex);                       // too late to change the response
         }
         HttpStatus status = statusFor(ex);
-        if (status.is5xxServerError()) {                 // one short line, never the full stack trace
+        if (status.is5xxServerError()) {                 // one short line for trace
             log.warn("Gateway error {} on {}: {}", status.value(),
                     exchange.getRequest().getPath().value(), rootCause(ex));
         }
