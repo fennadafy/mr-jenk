@@ -1,0 +1,15 @@
+services:
+  jenkins-controller:
+    image: docker.io/jenkins/jenkins:lts-jdk21
+    container_name: mr-jenk-controller
+
+    ports:
+      - "127.0.0.1:${JENKINS_PORT:-9090}:8080"
+
+    volumes:
+      - jenkins-home:/var/jenkins_home
+
+    restart: unless-stopped
+
+volumes:
+  jenkins-home:

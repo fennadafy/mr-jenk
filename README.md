@@ -158,3 +158,74 @@ Stop the Angular server separately using `Ctrl + C`.
 ```text
 
 ```
+
+## Jenkins infrastructure
+
+### Prerequisites
+
+- Linux 
+- Git
+- Docker Engine with Docker Compose
+- Internet access
+- Available host port 9090, or a configured alternative
+
+### Configuration
+
+From the repository root, enter the Jenkins directory.
+
+```bash
+cd infrastructure/jenkins
+```
+
+Create the local environment configuration.
+
+```bash
+cp .env.example .env
+```
+
+The default Jenkins dashboard port is 9090.
+Change JENKINS_PORT in .env if necessary.
+
+### Start Jenkins
+
+```bash
+docker compose -p mr-jenk-ci up -d
+```
+
+### Verify the installation
+
+```bash
+docker compose -p mr-jenk-ci ps
+```
+
+### Access Jenkins
+
+Open http://localhost:9090 in a browser on the host machine.
+
+Retrieve the initial administrator password locally.
+
+```bash
+docker exec mr-jenk-controller cat /var/jenkins_home/secrets/initialAdminPassword
+```
+
+Complete the setup wizard, install the suggested plugins
+and create an administrator account.
+
+### Required plugins
+
+- Pipeline
+- Git
+- Credentials
+- Credentials Binding
+- JUnit
+
+### Stop Jenkins
+
+```bash
+docker compose -p mr-jenk-ci down
+```
+
+Jenkins configuration is stored in a persistent named volume.
+
+Avoid using the -v option unless you intentionally want
+to delete the stored Jenkins data.

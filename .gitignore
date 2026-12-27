@@ -16,6 +16,8 @@ certs
 *.crt
 *.srl
 
-# Environment variables
+
+# Local environment configuration
 .env
+.env.local
 
