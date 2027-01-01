@@ -40,6 +40,19 @@ pipeline {
                     sh 'npm run build'
                 }
             }
+        }
+        
+        stage('Test Angular') {
+            steps {
+                dir('frontend') {
+                    sh 'npm test -- --watch=false --reporters=junit --output-file=frontend-junit.xml'
+                }
+            }
+            post {
+                always {
+                    junit 'frontend/frontend-junit.xml'
+                }
+            }
         }    
     }
 }
