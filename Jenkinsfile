@@ -1,0 +1,29 @@
+pipeline {
+    agent { label 'backend' }
+
+    stages {
+        stage('Get code') {
+            steps {
+                deleteDir()
+                git branch: 'master', url: 'https://github.com/fennadafy/mr-jenk.git'
+            }
+        }
+
+        stage('Build and test') {
+            steps {
+                sh '''
+                    set -e
+                    for service in user-service product-service media-service api-gateway discovery-service; do
+                        echo "Testing $service"
+                        (cd "backend/$service" && sh ./mvnw -B -Dspring.data.mongodb.auto-index-creation=false clean verify)
+                    done
+                '''
+            }
+            post {
+                always {
+                    junit 'backend/*/target/surefire-reports/TEST-*.xml'
+                }
+            }
+        }
+    }
+}

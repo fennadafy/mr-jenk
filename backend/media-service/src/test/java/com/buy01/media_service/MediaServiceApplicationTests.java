@@ -17,6 +17,4 @@ class MediaServiceApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
-
 }
