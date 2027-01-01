@@ -33,5 +33,13 @@ pipeline {
                 }
             }
         }
+
+        stage('Build Angular') {
+            steps {
+                dir('frontend') {
+                    sh 'npm run build'
+                }
+            }
+        }     
     }
 }
