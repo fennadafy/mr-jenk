@@ -1,0 +1,26 @@
+jenkins:
+  systemMessage: "mr-jenk: Jenkins configuration is managed by JCasC."
+  numExecutors: 0
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    globalMatrix:
+      entries:
+        - user:
+            name: "${JENKINS_ADMIN_ID}"
+            permissions:
+              - "Overall/Administer"
+  nodes:
+    - permanent:
+        name: "backend"
+        remoteFS: "/home/jenkins/agent"
+        numExecutors: 1
+        labelString: "backend linux"
+        mode: EXCLUSIVE
+        launcher:
+          inbound:
+            webSocket: true

@@ -1,15 +1,38 @@
 services:
   jenkins-controller:
-    image: docker.io/jenkins/jenkins:lts-jdk21
-    container_name: mr-jenk-controller
-
+    build: ./controller
+    environment:
+      CASC_JENKINS_CONFIG: /etc/jenkins/casc.yaml
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=false
+      JENKINS_ADMIN_ID: ${JENKINS_ADMIN_ID:-admin}
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?Set JENKINS_ADMIN_PASSWORD in .env}
     ports:
       - "127.0.0.1:${JENKINS_PORT:-9090}:8080"
-
     volumes:
       - jenkins-home:/var/jenkins_home
+      - ./casc.yaml:/etc/jenkins/casc.yaml:ro
+      - agent-pairing:/var/jenkins-pairing
+    restart: unless-stopped
 
+  backend:
+    build: ./agent
+    depends_on:
+      - jenkins-controller
+    environment:
+      JENKINS_URL: http://jenkins-controller:8080
+      JENKINS_AGENT_NAME: backend
+      JENKINS_WEB_SOCKET: "true"
+      JENKINS_SECRET: "@/var/jenkins-pairing/backend"
+      JENKINS_AGENT_WORKDIR: /home/jenkins/agent
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        until test -s /var/jenkins-pairing/backend; do sleep 2; done
+        exec /usr/local/bin/jenkins-agent
+    volumes:
+      - agent-pairing:/var/jenkins-pairing:ro
     restart: unless-stopped
 
 volumes:
   jenkins-home:
+  agent-pairing:

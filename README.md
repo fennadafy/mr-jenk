@@ -161,71 +161,41 @@ Stop the Angular server separately using `Ctrl + C`.
 
 ## Jenkins infrastructure
 
-### Prerequisites
+On Linux, install Git and Docker with Docker Compose. The first image build needs internet access for Jenkins plugins and build tools.
 
-- Linux 
-- Git
-- Docker Engine with Docker Compose
-- Internet access
-- Available host port 9090, or a configured alternative
+### Start a fresh reviewer installation
 
-### Configuration
-
-From the repository root, enter the Jenkins directory.
+From the repository root:
 
 ```bash
 cd infrastructure/jenkins
-```
-
-Create the local environment configuration.
-
-```bash
 cp .env.example .env
+chmod 600 .env
 ```
 
-The default Jenkins dashboard port is 9090.
-Change JENKINS_PORT in .env if necessary.
-
-### Start Jenkins
+Edit `.env` and set a private `JENKINS_ADMIN_PASSWORD`. The login name defaults to `admin`. Then run:
 
 ```bash
-docker compose -p mr-jenk-ci up -d
+docker compose -p mr-jenk-ci up --build -d
 ```
 
-### Verify the installation
+Open [Jenkins](http://localhost:9090/) and sign in with the account from `.env`. Set `JENKINS_PORT` if port 9090 is occupied. The controller listens on the loopback interface. Under **Manage Jenkins → Nodes**, wait for **backend** to connect, then open **backend-tests → Build Now**. On a successful run, **Tests** shows the backend and frontend results. To troubleshoot startup, use `docker compose -p mr-jenk-ci logs jenkins-controller backend`.
 
-```bash
-docker compose -p mr-jenk-ci ps
-```
+### What each file configures
 
-### Access Jenkins
+| File under `infrastructure/jenkins/` | Purpose |
+| --- | --- |
+| `compose.yaml` | Runs the controller and agent, mounts JCasC and keeps the controller data in a named volume. |
+| `casc.yaml` | Sets the dashboard message, local admin account, permissions, zero controller executors, and one Linux agent named `backend` with one executor. |
+| `controller/Dockerfile`, `controller/plugins.txt` | Install the required plugins before Jenkins starts. |
+| `controller/pair-agent.groovy` | Places the agent's connection secret in a private volume shared with the inbound agent. |
+| `controller/pipeline-job.xml` | Seeds the `backend-tests` job on first startup. It reads the root `Jenkinsfile` from the project's Git repository. |
+| `agent/Dockerfile` | Provides Java, Maven, Node.js, npm, and Git for the pipeline. |
 
-Open http://localhost:9090 in a browser on the host machine.
+The root `Jenkinsfile` contains the build, test, and report stages. If you fork the project, update the repository and branch in both the job definition and the Jenkinsfile's checkout step.
 
-Retrieve the initial administrator password locally.
+### Existing installations and history
 
-```bash
-docker exec mr-jenk-controller cat /var/jenkins_home/secrets/initialAdminPassword
-```
+Fresh clones start with an empty build history. To move an existing installation, back up and restore the complete `jenkins-home` volume, including its secrets. Keep both the backup and `.env` private. To stop the stack and retain history, run `docker compose -p mr-jenk-ci down`.
 
-Complete the setup wizard, install the suggested plugins
-and create an administrator account.
-
-### Required plugins
-
-- Pipeline
-- Git
-- Credentials
-- Credentials Binding
-- JUnit
-
-### Stop Jenkins
-
-```bash
-docker compose -p mr-jenk-ci down
-```
-
-Jenkins configuration is stored in a persistent named volume.
-
-Avoid using the -v option unless you intentionally want
-to delete the stored Jenkins data.
+Before applying this configuration to an existing controller, back up its home, set `JENKINS_ADMIN_ID` to the intended administrator, and set the desired password. JCasC applies the declared local login and authorization policy at startup. Stop the previous manually launched agent (for example, `docker stop mr-jenk-agent`) before starting Compose's replacement agent named `backend`. Keep the same Compose project name to reuse the existing controller volume. To evaluate the changes separately, use a different project name and dashboard port.
