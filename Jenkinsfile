@@ -25,5 +25,13 @@ pipeline {
                 }
             }
         }
+
+        stage('Install frontend dependencies') {
+            steps {
+                dir('frontend') {
+                    sh 'npm ci'
+                }
+            }
+        }
     }
 }
