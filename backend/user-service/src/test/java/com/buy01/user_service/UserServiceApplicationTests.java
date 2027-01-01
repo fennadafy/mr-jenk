@@ -10,6 +10,7 @@ class UserServiceApplicationTests {
 
 	@Test
 	void contextLoads() {
+		// org.junit.jupiter.api.Assertions.fail("Testing pipeline failure");
 	}
 
 }

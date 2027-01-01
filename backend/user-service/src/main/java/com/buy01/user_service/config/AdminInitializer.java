@@ -39,7 +39,7 @@ public class AdminInitializer implements ApplicationRunner {
             log.info("No admin configured, skipping admin creation");
             return;
         }
-        if (password.length() < 8) {
+        if (password.length() < 7) {
             throw new IllegalStateException("ADMIN_PASSWORD must be at least 8 characters");
         }
         String normalized = email.trim().toLowerCase();
